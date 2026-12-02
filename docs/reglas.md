@@ -32,6 +32,9 @@ Estas son las reglas que aplica `nucleo/`. Todos los números están en
 - Exigen haber entregado todas las misiones del nivel.
 - Se aprueban con 70 % o más de aciertos y al menos 1 vida.
 - Reprobar con vidas restantes repite solo la evaluación, en la otra versión.
+- También se pueden canjear 50 puntos para corregir solo los retos fallados de
+  ese mismo intento (conservando las vidas restantes, o con 1 última vida si se
+  había llegado a 0 vidas).
 
 ## XP y puntos
 
@@ -47,8 +50,14 @@ Estas son las reglas que aplica `nucleo/`. Todos los números están en
 | Salto superado | 100 | — |
 
 - Los XP nunca se pierden.
-- Cada misión, evaluación, jefe, evento y salto paga solo la primera vez.
-- Los puntos se gastan en saltos (100 por nivel), semillas (50) y pistas (10).
+- Cada evaluación, jefe, evento y salto paga solo la primera vez. Repetir una
+  misión tras reiniciar un nivel otorga un 50 % de XP y puntos como bono de
+  reentrenamiento.
+- Los puntos se gastan en saltos (100 por nivel), semillas (50), segunda
+  oportunidad en evaluación (50) y pistas (10).
+- Cada nivel dispone de 5 pistas compartidas entre todas sus misiones: la
+  primera pista del nivel es gratis y las siguientes cuestan 10 puntos cada
+  una. Al reiniciar un nivel o empezar el siguiente, el cupo vuelve a 5.
 
 ## Jefes
 

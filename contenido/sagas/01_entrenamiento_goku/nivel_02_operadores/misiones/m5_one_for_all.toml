@@ -32,9 +32,11 @@ sin_lesion = ...
 '''
 
 pistas = [
-    "poder_seguro sale de una multiplicación y una división. Como hay una división, será un número decimal.",
-    "Para convertir un decimal en entero se usa int().",
+    "Usa las variables poder_total y porcentaje en tus cálculos.",
+    "poder_seguro sale de una multiplicación y una división (poder_total * porcentaje / 100). Como hay una división, será un número decimal.",
+    "Para convertir un decimal en entero se usa int(): poder_entero = int(poder_seguro).",
     "sin_lesion es una comparación: no hace falta escribir True ni False a mano, la comparación ya los produce.",
+    "En sin_lesion comprueba si porcentaje es menor o igual que 20 (porcentaje <= 20).",
 ]
 
 [[casos]]

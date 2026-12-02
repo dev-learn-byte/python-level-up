@@ -28,7 +28,11 @@ Cuando escribes el nombre, Python abre la cápsula y te da lo que hay dentro:
 print(poder)    # muestra 9001
 ```
 
-`print()` sirve para **mostrar** cosas en la pantalla.
+`print()` sirve para **mostrar** cosas en la pantalla. Si le pasas varias cosas separadas por coma, las muestra en la misma línea con un espacio entre ellas:
+
+```python
+print("Poder:", poder)   # muestra: Poder: 9001
+```
 
 ### Puedes cambiar lo que hay dentro
 

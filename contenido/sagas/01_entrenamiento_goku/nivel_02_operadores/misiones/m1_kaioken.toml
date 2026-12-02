@@ -27,8 +27,10 @@ poder_al_cuadrado = ...
 '''
 
 pistas = [
-    "Multiplicar se escribe con un asterisco y elevar con dos asteriscos seguidos.",
     "Escribe la cuenta con los nombres de las variables, no con los números.",
+    "Multiplicar se escribe con un asterisco (*) y elevar con dos asteriscos seguidos (**).",
+    "Para poder_kaioken, multiplica poder_base por multiplicador.",
+    "Para poder_al_cuadrado, eleva poder_base a la potencia 2.",
     "poder_kaioken usa * entre las dos variables. poder_al_cuadrado usa ** y el número 2.",
 ]
 

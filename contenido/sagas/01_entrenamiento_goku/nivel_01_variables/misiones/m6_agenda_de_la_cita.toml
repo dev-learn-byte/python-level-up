@@ -7,10 +7,10 @@ xp = 15
 puntos = 15
 
 enunciado = '''
-**Misión especial de la oficina.**
+**Misión especial de la preparatoria.**
 
-Himuro quiere invitar a Fuyutsuki a salir, pero cuando se pone nervioso lo
-congela todo. Para no olvidar nada, apunta el plan en su agenda.
+Minato quiere invitar a Koyuki a salir para ganarse poco a poco su confianza.
+Para no olvidar ningún detalle, apunta el plan en su agenda.
 
 Los datos del plan ya están guardados. Te toca:
 
@@ -38,9 +38,11 @@ confirmada = ...
 '''
 
 pistas = [
+    "Primero guarda el valor booleano en confirmada y después muestra las tres líneas.",
+    "La variable confirmada debe guardar True (sin comillas y con mayúscula inicial).",
     "print() puede mostrar un texto y una variable a la vez si los separas con una coma.",
     "La primera línea se consigue con print(\"Lugar:\", lugar). Fíjate en que los dos puntos van dentro de las comillas.",
-    "Necesitas tres print(), uno por línea, y la variable confirmada con el valor True.",
+    "Necesitas tres print(), uno por línea: Lugar, Hora y Presupuesto.",
 ]
 
 [[casos]]

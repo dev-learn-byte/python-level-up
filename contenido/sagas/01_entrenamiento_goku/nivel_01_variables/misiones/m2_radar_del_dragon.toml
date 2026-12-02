@@ -24,8 +24,10 @@ respuesta_4 = ...
 
 pistas = [
     "Sigue el código línea por línea, anotando en un papel cuánto vale cada variable.",
-    "Al copiar una variable en otra se copia el valor de ese momento. Cambiar después la primera no cambia la copia.",
-    "print() con varias cosas separadas por comas las muestra en una sola línea, con un espacio entre ellas.",
+    "En la pregunta 1, esferas empieza en 3 y luego se le suma 2.",
+    "En la pregunta 2, al copiar una variable en otra se copia el valor de ese momento (100). Cambiar después la primera no cambia la copia.",
+    "En la pregunta 3, faltan se calcula cuando encontradas vale 7 (7 - 7). El cambio a 2 ocurre después.",
+    "En la pregunta 4, print() con varias cosas separadas por comas las muestra en una sola línea con un espacio entre ellas: \"Esferas: 7\".",
 ]
 
 [[preguntas]]
@@ -58,7 +60,7 @@ mirar = "faltan"
 pista = "`faltan` se calculó una sola vez, antes del último cambio."
 
 [[preguntas]]
-texto = "¿Qué se muestra en pantalla? (escríbelo como texto)"
+texto = "¿Qué se muestra exactamente en pantalla? (escríbelo entre comillas)"
 codigo = '''
 esferas = 4
 print("Esferas:", esferas + 3)

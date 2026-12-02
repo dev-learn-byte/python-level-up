@@ -4,6 +4,7 @@ import pytest
 from evaluador import ejecutar
 from evaluador.contenido import PUBLICO, practicar_mision
 from nucleo.cargador import archivos_de_misiones, cargar_catalogo, leer_toml
+from nucleo.config import Config
 
 from .recoleccion import eventos, misiones, niveles
 
@@ -48,7 +49,7 @@ def test_cada_mision_esta_completa(mision):
     assert mision["titulo"] and mision["enunciado"].strip() and mision["plantilla"].strip()
     assert mision["formato"] in {"escribir", "predecir", "corregir", "completar"}
     assert mision["dispositivo"] in {"celular", "pc"}
-    assert len(mision["pistas"]) == 3 and all(mision["pistas"])
+    assert len(mision["pistas"]) == 5 and all(mision["pistas"])
     especial = mision["anime"] != "Dragon Ball"
     assert (mision["xp"], mision["puntos"]) == ((15, 15) if especial else (10, 10))
     if mision["formato"] == "predecir":
@@ -88,5 +89,5 @@ def test_los_eventos_estan_completos():
     assert eventos()
     for evento in eventos():
         assert evento["enunciado"].strip() and evento["plantilla"].strip()
-        assert len(evento["pistas"]) == 3
+        assert len(evento["pistas"]) == 5
         assert not practicar_mision(evento, evento["plantilla"]).aprobado

@@ -28,8 +28,10 @@ poder-maximo = 9000
 
 pistas = [
     "Tres errores están en los nombres de las variables y uno en el valor.",
-    "Un nombre no puede empezar por un número, ni tener espacios, ni guiones normales. Se usa el guion bajo.",
-    "Namek es un texto. ¿Qué le falta a un texto para que Python no lo confunda con una variable?",
+    "Un nombre de variable en Python solo puede tener letras, números y guion bajo (_).",
+    "En la primera línea, un nombre no puede empezar por un número: cámbialo por segundo_guerrero.",
+    "En la segunda y cuarta línea, cambia el espacio y el guion normal (-) por guion bajo (_): nombre_maestro y poder_maximo.",
+    "En la tercera línea, Namek es un texto: ponlo entre comillas (\"Namek\").",
 ]
 
 [[casos]]

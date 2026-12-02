@@ -50,8 +50,10 @@ ventana = ...
 
 pistas = [
     "Resuelve las variables en orden: las últimas usan las primeras.",
-    "El nombre necesita dos métodos encadenados. El maná necesita una conversión. es_rango_s une dos comparaciones.",
-    "La ventana es una f-string que usa cazador, nivel, poder_total y mana con el formato :.1f.",
+    "cazador necesita quitar espacios y poner cada palabra con mayúscula inicial: nombre.strip().title().",
+    "poder_total es fuerza * 2 + agilidad, y mana convierte mana_texto a decimal con float(mana_texto).",
+    "es_rango_s une dos comparaciones con and: poder_total > 150 and nivel >= 50.",
+    "La ventana es una f-string que usa cazador, nivel, poder_total y {mana:.1f}.",
 ]
 
 [[casos]]

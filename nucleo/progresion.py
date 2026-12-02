@@ -3,7 +3,7 @@
 Practicar no aparece aquí a propósito: es gratis y no cambia el progreso.
 Las vidas solo se pierden en entregas finales, evaluaciones y jefes.
 """
-from .economia import dar_logro, dar_puntos, nivel_jugable, recompensar
+from .economia import dar_logro, dar_puntos, dar_xp, gastar, nivel_jugable, recompensar
 from .errores import AccionInvalida
 from .estado import EstadoNivel, ProgresoJefe, ProgresoNivel
 from .resultado import accion, exigir_entero
@@ -82,6 +82,34 @@ def entregar_mision(estado, catalogo, res, nivel: int, mision: str, correcta: bo
         if estado.racha_entregas % catalogo.config.racha_para_bono == 0:
             dar_puntos(estado, res, catalogo.config.bono_racha)
             res.sucesos.append("bono_racha")
+    else:
+        # Bono de reentrenamiento: repetir tras reiniciar el nivel paga el 50 %.
+        if "recompensa_repetida" in res.sucesos:
+            res.sucesos.remove("recompensa_repetida")
+        pct = catalogo.config.porcentaje_reentrenamiento
+        dar_xp(estado, catalogo, res, datos.xp * pct // 100)
+        dar_puntos(estado, res, datos.puntos * pct // 100)
+        res.sucesos.append("reentrenamiento")
+
+
+def _aprobar_evaluacion(estado, catalogo, res, nivel: int, progreso, datos) -> None:
+    progreso.estado = EstadoNivel.APROBADO
+    res.sucesos.append("evaluacion_aprobada")
+    bono = progreso.vidas * catalogo.config.puntos_por_vida_restante
+    recompensar(
+        estado, catalogo, res, f"evaluacion:{nivel}",
+        datos.xp_evaluacion, datos.puntos_evaluacion + bono,
+    )
+    if progreso.vidas == catalogo.config.vidas_por_nivel:
+        dar_logro(estado, res, "evaluacion_sin_perder_vidas")
+
+    if catalogo.es_ultimo_de_saga(nivel) and catalogo.jefe(datos.saga):
+        if jefe_disponible(estado, catalogo, datos.saga):
+            res.sucesos.append(f"jefe_disponible:{datos.saga}")
+    elif catalogo.es_ultimo_de_saga(nivel):
+        _desbloquear(estado, catalogo, res, catalogo.primer_nivel_de_saga_siguiente(datos.saga))
+    else:
+        _desbloquear(estado, catalogo, res, nivel + 1)
 
 
 @accion
@@ -107,23 +135,54 @@ def rendir_evaluacion(estado, catalogo, res, nivel: int, aciertos: int):
         res.sucesos.append("evaluacion_reprobada")
         return
 
-    progreso.estado = EstadoNivel.APROBADO
-    res.sucesos.append("evaluacion_aprobada")
-    bono = progreso.vidas * catalogo.config.puntos_por_vida_restante
-    recompensar(
-        estado, catalogo, res, f"evaluacion:{nivel}",
-        datos.xp_evaluacion, datos.puntos_evaluacion + bono,
-    )
-    if progreso.vidas == catalogo.config.vidas_por_nivel:
-        dar_logro(estado, res, "evaluacion_sin_perder_vidas")
+    _aprobar_evaluacion(estado, catalogo, res, nivel, progreso, datos)
 
-    if catalogo.es_ultimo_de_saga(nivel) and catalogo.jefe(datos.saga):
-        if jefe_disponible(estado, catalogo, datos.saga):
-            res.sucesos.append(f"jefe_disponible:{datos.saga}")
-    elif catalogo.es_ultimo_de_saga(nivel):
-        _desbloquear(estado, catalogo, res, catalogo.primer_nivel_de_saga_siguiente(datos.saga))
+
+@accion
+def canjear_reintento_evaluacion(estado, catalogo, res, nivel: int, rescate: bool = False):
+    """Canjea 50 puntos para corregir solo los retos fallados de la evaluación."""
+    progreso = nivel_jugable(estado, catalogo, nivel)
+    datos = catalogo.nivel(nivel)
+    gastar(estado, res, catalogo.config.costo_reintento_evaluacion)
+    if rescate:
+        progreso.entregadas = {m.id for m in datos.misiones}
+        progreso.vidas = 1
     else:
-        _desbloquear(estado, catalogo, res, nivel + 1)
+        faltantes = {m.id for m in datos.misiones} - progreso.entregadas
+        if faltantes:
+            raise AccionInvalida(
+                "misiones_pendientes",
+                f"Antes de la evaluación faltan {len(faltantes)} misiones por entregar.",
+            )
+    _alternar_version(progreso)  # mantiene la misma versión en la que falló
+    res.sucesos.append("reintento_evaluacion_activado")
+
+
+@accion
+def resolver_reintento_evaluacion(estado, catalogo, res, nivel: int, aciertos: int, fallos: int):
+    """Resuelve la corrección de los retos fallados: solo restan los nuevos fallos."""
+    progreso = nivel_jugable(estado, catalogo, nivel)
+    datos = catalogo.nivel(nivel)
+    exigir_entero("aciertos", aciertos, maximo=datos.retos_evaluacion)
+    exigir_entero("fallos", fallos, maximo=datos.retos_evaluacion)
+    faltantes = {m.id for m in datos.misiones} - progreso.entregadas
+    if faltantes:
+        raise AccionInvalida(
+            "misiones_pendientes",
+            f"Antes de la evaluación faltan {len(faltantes)} misiones por entregar.",
+        )
+
+    _perder_vidas(progreso, res, fallos)
+    if progreso.vidas == 0:
+        res.sucesos.append("evaluacion_reprobada")
+        _reiniciar_nivel(progreso, catalogo, res)
+        return
+    if not aprueba(aciertos, datos.retos_evaluacion, catalogo.config.aprobacion_evaluacion):
+        _alternar_version(progreso)
+        res.sucesos.append("evaluacion_reprobada")
+        return
+
+    _aprobar_evaluacion(estado, catalogo, res, nivel, progreso, datos)
 
 
 # --- Jefes ---

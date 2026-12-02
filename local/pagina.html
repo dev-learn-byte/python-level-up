@@ -1,0 +1,1245 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python Level Up</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #131c2f;
+      --panel2: #1a2540;
+      --borde: #2a3856;
+      --texto: #e6ecf8;
+      --suave: #93a3c4;
+      --goku: #ff7b00;
+      --kame: #38bdf8;
+      --oro: #fbbf24;
+      --verde: #22c55e;
+      --rojo: #ef4444;
+      --code: #0a101c;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--texto);
+      font: 16px/1.6 "Segoe UI", system-ui, sans-serif
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid var(--borde);
+      background: var(--panel2);
+      color: var(--texto);
+      padding: .45rem .9rem;
+      border-radius: 8px
+    }
+
+    button:hover {
+      border-color: var(--kame)
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: not-allowed
+    }
+
+    button.primario {
+      background: var(--goku);
+      border-color: var(--goku);
+      color: #190b00;
+      font-weight: 700
+    }
+
+    button.oficial {
+      background: var(--oro);
+      border-color: var(--oro);
+      color: #2a1d00;
+      font-weight: 700
+    }
+
+    button.verde {
+      background: var(--verde);
+      border-color: var(--verde);
+      color: #032a0f;
+      font-weight: 700
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: linear-gradient(90deg, #16213a, #101a30);
+      border-bottom: 2px solid var(--goku);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem 1.6rem;
+      align-items: center;
+      padding: .6rem 1.2rem
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: var(--goku);
+      letter-spacing: .5px
+    }
+
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .4rem 1.4rem;
+      align-items: center;
+      margin-left: auto
+    }
+
+    .stat small {
+      display: block;
+      color: var(--suave);
+      font-size: .7rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      line-height: 1
+    }
+
+    .stat b {
+      font-size: 1.05rem
+    }
+
+    .vidas {
+      font-size: 1.15rem;
+      letter-spacing: 2px
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: calc(100vh - 62px)
+    }
+
+    nav {
+      background: var(--panel);
+      border-right: 1px solid var(--borde);
+      padding: 1rem .8rem
+    }
+
+    nav h3 {
+      margin: 1rem .4rem .4rem;
+      font-size: .72rem;
+      color: var(--suave);
+      text-transform: uppercase;
+      letter-spacing: 1.5px
+    }
+
+    nav h3:first-child {
+      margin-top: 0
+    }
+
+    .item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin: .2rem 0;
+      padding: .55rem .7rem;
+      border-radius: 8px;
+      background: transparent;
+      border: 1px solid transparent
+    }
+
+    .item:hover {
+      background: var(--panel2)
+    }
+
+    .item.activo {
+      background: var(--panel2);
+      border-color: var(--goku)
+    }
+
+    .item small {
+      display: block;
+      color: var(--suave)
+    }
+
+    .item.bloqueado {
+      opacity: .45
+    }
+
+    main {
+      padding: 1.2rem 1.6rem;
+      min-width: 0
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .4rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--borde);
+      padding-bottom: .6rem
+    }
+
+    .tab {
+      background: transparent;
+      border-color: transparent;
+      color: var(--suave)
+    }
+
+    .tab.activo {
+      background: var(--panel2);
+      border-color: var(--goku);
+      color: var(--texto)
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      padding: 1rem 1.3rem;
+      margin: 0 0 1rem
+    }
+
+    .card.ninos {
+      border-left: 5px solid var(--oro)
+    }
+
+    .card.prog {
+      border-left: 5px solid var(--kame)
+    }
+
+    .card.errores {
+      border-left: 5px solid var(--rojo)
+    }
+
+    .card.resumen {
+      border-left: 5px solid var(--verde)
+    }
+
+    h1.t {
+      margin: .2rem 0;
+      font-size: 1.7rem;
+      color: var(--goku)
+    }
+
+    h2.t {
+      margin: .2rem 0 .6rem;
+      font-size: 1.3rem
+    }
+
+    h3.t {
+      margin: 1rem 0 .3rem;
+      font-size: 1.05rem;
+      color: var(--kame)
+    }
+
+    p {
+      margin: .5rem 0
+    }
+
+    code {
+      background: var(--code);
+      color: #ffd9a8;
+      padding: .1rem .4rem;
+      border-radius: 5px;
+      font: .92em Consolas, "Cascadia Mono", monospace
+    }
+
+    pre {
+      background: var(--code);
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      padding: .8rem 1rem;
+      overflow: auto;
+      margin: .7rem 0;
+      font: .92rem/1.5 Consolas, "Cascadia Mono", monospace
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      color: #d7e3ff
+    }
+
+    .c {
+      color: #6b7da3;
+      font-style: italic
+    }
+
+    .s {
+      color: #9be28a
+    }
+
+    .k {
+      color: #ff9d4d
+    }
+
+    .n {
+      color: #7dd3fc
+    }
+
+    table {
+      border-collapse: collapse;
+      margin: .7rem 0;
+      max-width: 100%
+    }
+
+    th,
+    td {
+      border: 1px solid var(--borde);
+      padding: .35rem .7rem;
+      text-align: left
+    }
+
+    th {
+      background: var(--panel2)
+    }
+
+    ul,
+    ol {
+      margin: .4rem 0;
+      padding-left: 1.4rem
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 1rem
+    }
+
+    .lista .item {
+      border: 1px solid var(--borde);
+      background: var(--panel)
+    }
+
+    .lista .item.activo {
+      border-color: var(--goku)
+    }
+
+    .ok {
+      color: var(--verde)
+    }
+
+    .mal {
+      color: var(--rojo)
+    }
+
+    .etiqueta {
+      display: inline-block;
+      font-size: .72rem;
+      padding: .05rem .5rem;
+      border-radius: 99px;
+      border: 1px solid var(--borde);
+      color: var(--suave);
+      margin-right: .3rem
+    }
+
+    textarea.editor {
+      width: 100%;
+      min-height: 260px;
+      background: var(--code);
+      color: #e3ecff;
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      padding: .8rem 1rem;
+      font: .95rem/1.5 Consolas, "Cascadia Mono", monospace;
+      resize: vertical;
+      tab-size: 4
+    }
+
+    textarea.editor:focus {
+      outline: 2px solid var(--kame)
+    }
+
+    .editor-wrap {
+      display: flex;
+      background: var(--code);
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      overflow: hidden
+    }
+
+    .editor-wrap .lineas {
+      padding: .8rem .5rem .8rem .7rem;
+      color: #566a93;
+      text-align: right;
+      user-select: none;
+      overflow: hidden;
+      font: .95rem/1.5 Consolas, "Cascadia Mono", monospace;
+      border-right: 1px solid var(--borde);
+      white-space: pre;
+      min-width: 2.4rem
+    }
+
+    .editor-wrap textarea.editor {
+      border: 0;
+      border-radius: 0;
+      flex: 1;
+      white-space: pre;
+      overflow: auto
+    }
+
+    .editor-wrap textarea.editor:focus {
+      outline: none
+    }
+
+    .editor-wrap:focus-within {
+      outline: 2px solid var(--kame)
+    }
+
+    .pred-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .5rem;
+      margin-top: .6rem
+    }
+
+    .pred-input {
+      flex: 1;
+      min-width: 180px;
+      background: var(--code);
+      color: #e3ecff;
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      padding: .45rem .7rem;
+      font: .95rem Consolas, "Cascadia Mono", monospace
+    }
+
+    .pred-input:focus {
+      outline: 2px solid var(--kame);
+      border-color: transparent
+    }
+
+    .pred-res {
+      margin-top: .5rem
+    }
+
+    .barra {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      margin: .7rem 0
+    }
+
+    .resultado {
+      margin-top: .8rem
+    }
+
+    .caso {
+      padding: .5rem .8rem;
+      border-radius: 8px;
+      margin: .3rem 0;
+      background: var(--panel2);
+      border-left: 4px solid var(--borde)
+    }
+
+    .caso.bien {
+      border-left-color: var(--verde)
+    }
+
+    .caso.fallo {
+      border-left-color: var(--rojo)
+    }
+
+    .caso pre {
+      margin: .3rem 0 0;
+      padding: .4rem .7rem;
+      white-space: pre-wrap
+    }
+
+    .msg {
+      padding: .5rem .8rem;
+      border-radius: 8px;
+      margin: .3rem 0;
+      background: #2a2410;
+      border-left: 4px solid var(--oro)
+    }
+
+    .pista {
+      padding: .5rem .8rem;
+      border-radius: 8px;
+      margin: .3rem 0;
+      background: #0f2433;
+      border-left: 4px solid var(--kame)
+    }
+
+    .ruta {
+      font-size: .8rem;
+      color: var(--suave);
+      word-break: break-all
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92vw, 560px);
+      background: var(--panel2);
+      border: 2px solid var(--rojo);
+      padding: 1rem 1.3rem;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, .55);
+      display: none;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      z-index: 30;
+      white-space: pre-wrap
+    }
+
+    #toast.bien {
+      border-color: var(--verde)
+    }
+
+    #toast button {
+      padding: .15rem .55rem;
+      font-size: .9rem;
+      flex-shrink: 0
+    }
+
+    #subir {
+      position: fixed;
+      bottom: 1.2rem;
+      right: 1.2rem;
+      z-index: 25;
+      display: none;
+      border-radius: 99px;
+      background: var(--panel2);
+      border: 2px solid var(--kame);
+      color: var(--texto);
+      padding: .55rem 1rem;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .5)
+    }
+
+    .salida {
+      background: #000;
+      color: #b6ffb0;
+      border-radius: 10px;
+      padding: .7rem 1rem;
+      font: .92rem Consolas, monospace;
+      white-space: pre-wrap;
+      margin-top: .6rem
+    }
+
+    .ej-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: .9rem;
+      align-items: start
+    }
+
+    .ej-out {
+      min-height: 110px;
+      margin-top: 0
+    }
+
+    @media(max-width:860px) {
+      .layout {
+        grid-template-columns: 1fr
+      }
+
+      .ej-grid {
+        grid-template-columns: 1fr
+      }
+
+      nav {
+        border-right: 0;
+        border-bottom: 1px solid var(--borde)
+      }
+
+      .grid {
+        grid-template-columns: 1fr
+      }
+
+      body {
+        font-size: 15px
+      }
+
+      main {
+        padding: .8rem
+      }
+
+      header {
+        padding: .5rem .8rem;
+        position: static
+      }
+
+      .hud {
+        margin-left: 0;
+        gap: .3rem 1rem
+      }
+
+      table {
+        display: block;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch
+      }
+
+      .tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto
+      }
+
+      .tab {
+        white-space: nowrap
+      }
+
+      textarea.editor {
+        font-size: .85rem
+      }
+
+      button {
+        padding: .6rem .9rem
+      }
+
+      .barra button {
+        flex: 1 1 45%
+      }
+
+      h1.t {
+        font-size: 1.4rem
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>🐉 PYTHON LEVEL UP</h1>
+    <div id="hud" class="hud"></div>
+  </header>
+  <div class="layout">
+    <nav id="nav"></nav>
+    <main id="main">
+      <p>Cargando…</p>
+    </main>
+  </div>
+  <div id="toast"></div>
+  <button id="subir" type="button" title="Volver arriba">↑ Subir</button>
+
+  <script>
+    "use strict";
+    const $ = s => document.querySelector(s);
+    const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+    async function api(ruta, cuerpo) {
+      const opciones = cuerpo === undefined ? {} :
+        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) };
+      const r = await fetch(ruta, opciones);
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || "Algo salió mal.");
+      return j;
+    }
+    let tt;
+    function aviso(texto, bien) {
+      const t = $("#toast");
+      t.innerHTML = `<span>${esc(texto)}</span><button type="button" aria-label="Cerrar">✕</button>`;
+      t.querySelector("button").onclick = () => { t.style.display = "none"; };
+      t.className = bien ? "bien" : "";
+      t.style.display = "flex";
+      clearTimeout(tt); tt = setTimeout(() => t.style.display = "none", 8000);
+    }
+    async function seguro(f) { try { return await f(); } catch (e) { aviso(e.message); } }
+
+    /* ---------- Markdown ---------- */
+    function resaltar(codigo) {
+      const re = /(#[^\n]*)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|\b(True|False|None|print|input|int|float|str|bool|type|len)\b|\b(\d+(?:\.\d+)?)\b/g;
+      let salida = "", ultimo = 0, m;
+      while ((m = re.exec(codigo))) {
+        salida += esc(codigo.slice(ultimo, m.index));
+        const clase = m[1] ? "c" : m[2] ? "s" : m[3] ? "k" : "n";
+        salida += `<span class="${clase}">${esc(m[0])}</span>`;
+        ultimo = re.lastIndex;
+      }
+      return salida + esc(codigo.slice(ultimo));
+    }
+    function inline(texto) {
+      return texto.split("`").map((trozo, i) => {
+        if (i % 2) return `<code>${esc(trozo)}</code>`;
+        return esc(trozo).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<i>$2</i>");
+      }).join("");
+    }
+    function md(texto) {
+      const lineas = texto.replace(/\r\n/g, "\n").split("\n");
+      let html = "", i = 0;
+      const celdas = l => l.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+      while (i < lineas.length) {
+        const l = lineas[i];
+        if (l.trim().startsWith("```")) {
+          const bloque = []; i++;
+          while (i < lineas.length && !lineas[i].trim().startsWith("```")) bloque.push(lineas[i++]);
+          i++;
+          html += `<pre><code>${resaltar(bloque.join("\n"))}</code></pre>`;
+        } else if (/^#{1,3} /.test(l)) {
+          const n = l.match(/^#+/)[0].length;
+          html += `<h${n}  class="t">${inline(l.replace(/^#+ /, ""))}</h${n}>`; i++;
+        } else if (l.trim().startsWith("|") && lineas[i + 1] && /^\s*\|[\s|:-]+\|\s*$/.test(lineas[i + 1])) {
+          const cab = celdas(l); i += 2; const filas = [];
+          while (i < lineas.length && lineas[i].trim().startsWith("|")) filas.push(celdas(lineas[i++]));
+          html += "<table><tr>" + cab.map(c => `<th>${inline(c)}</th>`).join("") + "</tr>" +
+            filas.map(f => "<tr>" + f.map(c => `<td>${inline(c)}</td>`).join("") + "</tr>").join("") + "</table>";
+        } else if (/^\s*(- |\d+\. )/.test(l)) {
+          const ordenada = /^\s*\d+\. /.test(l); const items = [];
+          while (i < lineas.length && (/^\s*(- |\d+\. )/.test(lineas[i]) || (/^\s{2,}\S/.test(lineas[i]) && items.length))) {
+            if (/^\s*(- |\d+\. )/.test(lineas[i])) items.push(lineas[i].replace(/^\s*(- |\d+\. )/, ""));
+            else items[items.length - 1] += " " + lineas[i].trim();
+            i++;
+          }
+          const t = ordenada ? "ol" : "ul";
+          html += `<${t}>` + items.map(x => `<li>${inline(x)}</li>`).join("") + `</${t}>`;
+        } else if (!l.trim()) { i++; }
+        else {
+          const parrafo = [];
+          while (i < lineas.length && lineas[i].trim() && !/^(#{1,3} |```|\s*\|)/.test(lineas[i]) && !/^\s*(- |\d+\. )/.test(lineas[i])) parrafo.push(lineas[i++]);
+          html += `<p>${inline(parrafo.join(" "))}</p>`;
+        }
+      }
+      return html;
+    }
+    function teoriaHtml(texto) {
+      const partes = texto.split(/\n(?=## )/);
+      const clases = { "Para niños": ["ninos", "🥋", "Entrenamiento básico"], "Así lo dice un programador": ["prog", "💻"], "Errores típicos": ["errores", "⚠️"], "Resumen": ["resumen", "✅"] };
+      return partes.map(p => {
+        const t = (p.match(/^## (.+)/) || [])[1];
+        if (!t) return `<div>${md(p)}</div>`;
+        const [c, ico, titulo] = clases[t] || ["prog", ""];
+        return `<section class="card ${c}">${md(p.replace(/^## .+\n/, "")).replace(/^/, `<h2 class="t">${ico} ${esc(titulo || t)}</h2>`)}</section>`;
+      }).join("");
+    }
+
+    /* ---------- Estado ---------- */
+    let S = null;
+    let vista = { tipo: "nivel", n: 1, tab: "teoria" };
+    let misionSel = null;
+
+    async function cargarEstado() {
+      S = await api("/api/estado");
+      const desb = S.niveles.find(x => x.estado === "desbloqueado");
+      if (nivelDe(S.nivel_actual)?.estado === "aprobado" && desb) {
+        S = (await api("/api/nivel/entrar", { nivel: desb.numero })).estado;
+      }
+      if (!vista.inicializada) { vista = { tipo: "nivel", n: S.nivel_actual, tab: "teoria", inicializada: true }; }
+      pintarHud(); pintarNav();
+    }
+    function nivelDe(n) { return S.niveles.find(x => x.numero === n); }
+    function pintarHud() {
+      const n = nivelDe(S.nivel_actual);
+      const corazones = "❤".repeat(n.vidas) + "🖤".repeat(n.max_vidas - n.vidas);
+      $("#hud").innerHTML = `
+    <div class="stat"><small>Saga ${S.saga.numero}</small><b>${esc(S.saga.nombre)}</b></div>
+    <div class="stat"><small>Nivel ${n.numero} · vidas</small><b class="vidas">${corazones}</b></div>
+    <div class="stat"><small>Nivel ${n.numero} · pistas</small><b style="color:var(--oro)">💡 ${n.pistas_usadas}/${n.max_pistas}</b></div>
+    <div class="stat"><small>XP</small><b style="color:var(--oro)">${S.xp}</b></div>
+    <div class="stat"><small>Puntos</small><b style="color:var(--kame)">${S.puntos}</b></div>
+    <div class="stat"><small>Transformación</small><b>${esc(S.transformaciones.slice(-1)[0] || "ninguna todavía")}</b></div>
+    ${["actual", "pendiente"].includes(n.estado) && n.vidas < n.max_vidas && !n.semilla_usada ? '<button class="verde" id="semilla">❤️ +1 Vida (50 pts)</button>' : ""}`;
+      const b = $("#semilla");
+      if (b) b.onclick = () => seguro(async () => {
+        const j = await api("/api/nivel/semilla", { nivel: S.nivel_actual });
+        S = j.estado; pintarHud(); pintarNav(); aviso(j.mensajes.join("\n") || "Recuperaste una vida.", true);
+      });
+    }
+    const ICONO = { bloqueado: "🔒", desbloqueado: "🔓", actual: "▶️", aprobado: "✅", pendiente: "⏳" };
+    function pintarNav() {
+      let h = "<h3>Saga 1</h3>";
+      for (const n of S.niveles) {
+        const act = vista.tipo === "nivel" && vista.n === n.numero ? " activo" : "";
+        h += `<button class="item${act}${n.estado === "bloqueado" ? " bloqueado" : ""}" data-v="nivel:${n.numero}">
+      ${ICONO[n.estado]} Nivel ${n.numero}: ${esc(n.titulo)}<small>${esc(n.subtitulo)} · ${n.estado}</small></button>`;
+      }
+      h += "<h3>Extras</h3>";
+      if (S.jefe) h += `<button class="item${vista.tipo === "jefe" ? " activo" : ""}${S.jefe.disponible ? "" : " bloqueado"}" data-v="jefe">
+      🐢 Jefe: ${esc(S.jefe.nombre)}<small>${S.jefe.vencido ? "vencido ✅" : S.jefe.disponible ? "te espera" : "aprueba los 3 niveles"}</small></button>`;
+      for (const e of S.eventos) h += `<button class="item${vista.tipo === "evento" && vista.id === e.id ? " activo" : ""}${e.disponible ? "" : " bloqueado"}" data-v="evento:${e.id}">
+      🚪 ${esc(e.titulo)}<small>${esc(e.anime)} · ${e.completado ? "completado ✅" : e.disponible ? "disponible" : "se abre al aprobar el nivel " + e.requiere_nivel}</small></button>`;
+      h += `<button class="item${vista.tipo === "diaria" ? " activo" : ""}${S.diaria.disponible ? "" : " bloqueado"}" data-v="diaria">
+      📅 Misión diaria<small>${S.diaria.completada_hoy ? "completada hoy ✅" : S.diaria.disponible ? "15 pts y 5 XP" : "aprueba tu primer nivel"}</small></button>`;
+      h += `<p class="ruta" style="margin:1rem .4rem">Siguiente paso:<br>${esc(S.siguiente_paso)}</p>`;
+      if (!S.tiene_privado) h += `<p class="ruta" style="margin:1rem .4rem;color:var(--oro)">Sin contenido privado: puedes practicar, pero no entregar.</p>`;
+      $("#nav").innerHTML = h;
+      document.querySelectorAll("#nav [data-v]").forEach(b => b.onclick = () => seguro(async () => {
+        const [t, x] = b.dataset.v.split(":");
+        vista = { tipo: t, inicializada: true };
+        if (t === "nivel") {
+          vista.n = +x; vista.tab = "teoria"; misionSel = null;
+          if (nivelDe(vista.n)?.estado === "desbloqueado") {
+            S = (await api("/api/nivel/entrar", { nivel: vista.n })).estado;
+          }
+        }
+        if (t === "evento") vista.id = x;
+        pintarHud(); pintarNav(); pintarMain();
+      }));
+    }
+
+    /* ---------- Panel de ejercicio (editor) ---------- */
+    function mostrarInforme(el, j) {
+      const inf = j.informe;
+      let h = `<div class="caso ${inf.aprobado ? "bien" : "fallo"}"><b>${inf.aprobado ? "✅ ¡Todo correcto!" : "❌ Todavía no"}</b>
+    (${inf.aciertos} de ${inf.total} comprobaciones)</div>`;
+      if (!inf.aprobado) for (const c of inf.casos) {
+        h += `<div class="caso ${c.ok ? "bien" : "fallo"}">${c.ok ? "✅" : "❌"} ${esc(c.nombre)}` +
+          c.fallos.map(f => `<pre>${esc(f)}</pre>`).join("") + "</div>";
+      }
+      for (const m of j.mensajes || []) h += `<div class="msg">${esc(m)}</div>`;
+      if (j.ejecucion && j.ejecucion.salida.length) {
+        h += `<div class="card" style="margin-top:.6rem;background:var(--panel2)"><b>💻 Resultado de tu código</b><div class="salida">${esc(j.ejecucion.salida.join("\n"))}</div></div>`;
+      }
+      el.innerHTML = h;
+    }
+    /* cfg: {ejercicio, codigo, ruta, pistas, total_pistas, api(accion, extra) -> promesa, reiniciar, oficial, onEstado} */
+    function conLineas(ed) {
+      const col = ed.parentElement.querySelector(".lineas");
+      const poner = () => { col.textContent = Array.from({ length: ed.value.split("\n").length }, (_, i) => i + 1).join("\n"); };
+      ed.addEventListener("input", poner);
+      ed.addEventListener("scroll", () => { col.scrollTop = ed.scrollTop; });
+      new MutationObserver(poner).observe(ed, { attributes: true });
+      ed._lineas = poner; poner();
+    }
+    function panelEjercicio(cfg) {
+      const e = cfg.ejercicio;
+      const esPredecir = e.formato === "predecir" && (e.preguntas || []).length > 0;
+      const nombresPred = esPredecir
+        ? (e.id === "diaria" ? ["respuesta"] : e.preguntas.map((_, i) => `respuesta_${i + 1}`))
+        : [];
+      const caja = document.createElement("div");
+      caja.innerHTML = `
+    <div class="card">
+      <h2 class="t">${esc(e.titulo)}</h2>
+      <p><span class="etiqueta">${esc(e.anime || "")}</span>
+         <span class="etiqueta">${e.xp} XP · ${e.puntos} puntos</span>
+         ${e.transformacion ? `<span class="etiqueta">Transformación: ${esc(e.transformacion)}</span>` : ""}</p>
+      ${md(e.enunciado || "")}
+      ${(e.preguntas || []).map((q, i) => {
+        const nom = nombresPred[i];
+        return `<div class="card" style="background:var(--panel2)"><b>Pregunta ${i + 1}:</b> ${inline(q.texto)}
+        <pre><code>${resaltar(q.codigo.trim())}</code></pre>
+        ${esPredecir ? `<div class="pred-row"><code>${nom} =</code><input class="pred-input" data-var="${nom}" placeholder='ej: 5 o "texto"' spellcheck="false" autocomplete="off"></div>
+        <div class="pred-res" data-var="${nom}"></div>` : ""}
+      </div>`;
+      }).join("")}
+    </div>
+    <div class="card">
+      ${esPredecir ? "" : '<div class="editor-wrap"><div class="lineas"></div><textarea class="editor" spellcheck="false" wrap="off"></textarea></div>'}
+      <div class="barra">
+        ${cfg.sinPracticar ? "" : '<button class="primario" data-a="practicar">▶ Practicar (gratis)</button>'}
+        ${cfg.oficial === false ? "" : '<button class="oficial" data-a="entregar">★ Entregar oficial</button>'}
+        ${cfg.total_pistas ? '<button data-a="pista">💡 Pedir pista</button>' : ""}
+        ${cfg.reiniciar ? '<button data-a="reiniciar">↺ Reiniciar plantilla</button>' : ""}
+      </div>
+      <div class="pistas"></div>
+      <div class="resultado"></div>
+    </div>`;
+      const ed = caja.querySelector("textarea"), res = caja.querySelector(".resultado"), pis = caja.querySelector(".pistas");
+      const inputs = [...caja.querySelectorAll(".pred-input")];
+      const ponerInputs = codigo => {
+        const lineas = codigo.replace(/\r\n/g, "\n").split("\n");
+        inputs.forEach(inp => {
+          const re = new RegExp(`^\\s*${inp.dataset.var}\\s*=\\s*(.*)$`);
+          const m = lineas.map(l => l.match(re)).filter(Boolean).pop();
+          const val = m ? m[1].trim() : "";
+          inp.value = val === "..." ? "" : val;
+        });
+      };
+      const sinPuntos = c => c.replace(/\r\n/g, "\n").replace(/^(\s*\w+\s*=\s*)\.\.\.\s*$/gm, "$1");
+      const paraEvaluar = c => c.replace(/\r\n/g, "\n").replace(/^(\s*\w+\s*=\s*)$/gm, "$1...");
+      const codigoActual = () => {
+        if (!esPredecir) return paraEvaluar(ed.value);
+        return "# === TU CÓDIGO ===\n" + inputs.map(i => `${i.dataset.var} = ${i.value.trim() || "..."}`).join("\n") + "\n";
+      };
+      if (esPredecir) {
+        ponerInputs(cfg.codigo);
+        inputs.forEach(i => i.addEventListener("blur", () => cfg.api("guardar", { codigo: codigoActual() }).catch(() => { })));
+      } else {
+        ed.value = sinPuntos(cfg.codigo);
+        conLineas(ed);
+        ed.addEventListener("keydown", ev => {
+          if (ev.key === "Tab") {
+            ev.preventDefault();
+            const a = ed.selectionStart; ed.setRangeText("    ", a, ed.selectionEnd, "end");
+          }
+        });
+        ed.addEventListener("blur", () => cfg.api("guardar", { codigo: paraEvaluar(ed.value) }).catch(() => { }));
+      }
+      let pistasVistas = (cfg.pistas || []).length;
+      const esPorNivel = cfg.pistas_nivel_max != null;
+      let usadasNivel = esPorNivel ? cfg.pistas_nivel_usadas : pistasVistas;
+      const maxNivel = esPorNivel ? cfg.pistas_nivel_max : (cfg.total_pistas || 5);
+      const maxMision = cfg.pistas_mision_max || cfg.total_pistas || 5;
+      let entregada = !!cfg.entregada;
+      const bEntregar = caja.querySelector('button[data-a="entregar"]');
+      const bPista = caja.querySelector('button[data-a="pista"]');
+      const actualizarBotones = () => {
+        if (bEntregar) {
+          bEntregar.disabled = entregada;
+          bEntregar.textContent = entregada ? "✅ Entregada" : "★ Entregar oficial";
+        }
+        if (bPista) {
+          const agotadasNivel = usadasNivel >= maxNivel;
+          const agotadasMision = pistasVistas >= maxMision;
+          const agotadas = agotadasNivel || agotadasMision;
+          bPista.disabled = entregada || agotadas;
+          if (esPorNivel) {
+            bPista.textContent = agotadasNivel
+              ? `💡 Sin pistas en el nivel (${maxNivel}/${maxNivel})`
+              : agotadasMision
+                ? `💡 Sin más pistas aquí (${pistasVistas}/${maxMision})`
+                : `💡 Pedir pista (${usadasNivel}/${maxNivel} del nivel)`;
+          } else {
+            bPista.textContent = agotadas
+              ? `💡 Sin más pistas (${maxNivel}/${maxNivel})`
+              : `💡 Pedir pista (${pistasVistas}/${maxNivel})`;
+          }
+        }
+      };
+      let pistaTimer;
+      const mostrarPistaTemporal = (numero, texto) => {
+        clearTimeout(pistaTimer);
+        const notaNivel = esPorNivel ? ` <small style="color:var(--gris)">(${usadasNivel}/${maxNivel} usadas en el nivel)</small>` : "";
+        pis.innerHTML = `<div class="pista"><b>Pista ${numero}${esPorNivel ? " de esta misión" : ""}:</b>${notaNivel} ${esc(texto)}</div>`;
+        pistaTimer = setTimeout(() => { pis.innerHTML = ""; }, 10000);
+      };
+      const avisoPista = () => {
+        if (!cfg.total_pistas || usadasNivel >= maxNivel || pistasVistas >= maxMision) return "";
+        if (esPorNivel) {
+          if (usadasNivel === 0) return `<div class="pista">💡 ¿Te atascaste? Pulsa <b>Pedir pista</b> arriba (la 1.ª pista del nivel es gratis; tienes ${maxNivel} para todo el nivel).</div>`;
+          const quedan = maxNivel - usadasNivel;
+          if (S && S.puntos >= 10) return `<div class="pista">💡 ¿Te atascaste? Te ${quedan === 1 ? "queda 1 pista disponible" : `quedan ${quedan} pistas disponibles`} en este nivel (cuesta 10 puntos).</div>`;
+          return "";
+        }
+        return `<div class="pista">💡 ¿Te atascaste? Pulsa <b>Pedir pista</b> arriba (${pistasVistas}/${maxNivel}).</div>`;
+      };
+      actualizarBotones();
+      const limpiarPredRes = () => caja.querySelectorAll(".pred-res").forEach(el => el.innerHTML = "");
+      caja.querySelectorAll("button[data-a]").forEach(b => b.onclick = () => seguro(async () => {
+        const a = b.dataset.a;
+        if (a === "entregar" && !confirm("Entrega oficial: si falla, puede costarte una vida. ¿Entregar?")) return;
+        b.disabled = true;
+        try {
+          if (a === "reiniciar") {
+            if (!confirm("Se borrará lo que escribiste y volverá la plantilla. ¿Seguro?")) return;
+            const nuevo = (await cfg.api("reiniciar", {})).codigo;
+            if (esPredecir) { ponerInputs(nuevo); limpiarPredRes(); }
+            else { ed.value = sinPuntos(nuevo); ed._lineas(); }
+            res.innerHTML = ""; return;
+          }
+          if (a === "pista") {
+            const j = await cfg.api("pista", {});
+            pistasVistas = j.pistas.length;
+            if (j.pistas_nivel_usadas != null) usadasNivel = j.pistas_nivel_usadas;
+            else usadasNivel = pistasVistas;
+            actualizarBotones();
+            if (pistasVistas) mostrarPistaTemporal(pistasVistas, j.pistas[pistasVistas - 1]);
+            if (j.pagado) aviso(`✨ Usaste ${j.pagado} puntos para ver esta pista`, true);
+            if (j.estado) { S = j.estado; pintarHud(); pintarNav(); }
+            return;
+          }
+          res.innerHTML = "<p>Evaluando…</p>";
+          limpiarPredRes();
+          const j = await cfg.api(a, { codigo: codigoActual() });
+          if (esPredecir && j.informe) {
+            const inf = j.informe;
+            for (const c of inf.casos) {
+              const slot = caja.querySelector(`.pred-res[data-var="${c.nombre}"]`);
+              if (slot) slot.innerHTML = `<div class="caso ${c.ok ? "bien" : "fallo"}">${c.ok ? "✅ Correcto" : "❌ Incorrecto"}${c.fallos.map(f => `<pre>${esc(f)}</pre>`).join("")}</div>`;
+            }
+            let h = `<div class="caso ${inf.aprobado ? "bien" : "fallo"}"><b>${inf.aprobado ? "✅ ¡Todo correcto!" : "❌ Todavía no"}</b> (${inf.aciertos} de ${inf.total} comprobaciones)</div>`;
+            for (const m of j.mensajes || []) h += `<div class="msg">${esc(m)}</div>`;
+            if (!inf.aprobado) h += avisoPista();
+            res.innerHTML = h;
+          } else {
+            mostrarInforme(res, j);
+            if (j.informe && !j.informe.aprobado) res.innerHTML += avisoPista();
+          }
+          if (a === "entregar" && j.informe && j.informe.aprobado) entregada = true;
+          if (j.estado) { S = j.estado; pintarHud(); pintarNav(); if (cfg.alEntregar) cfg.alEntregar(j); }
+        } catch (err) { res.innerHTML = ""; throw err; }
+        finally { b.disabled = false; actualizarBotones(); }
+      }));
+      return caja;
+    }
+
+    /* ---------- Vistas ---------- */
+    const main = () => $("#main");
+    async function pintarMain() {
+      if (vista.tipo === "nivel") return pintarNivel();
+      main().innerHTML = "<p>Cargando…</p>";
+      await seguro(async () => {
+        if (vista.tipo === "jefe") {
+          const j = await api("/api/jefe");
+          main().replaceChildren(panelEjercicio({
+            ...j, reiniciar: true,
+            api: (a, d) => api(a === "guardar" || a === "reiniciar" || a === "practicar" || a === "entregar" || a === "pista" ? `/api/jefe/${a}` : "", d)
+          }));
+        } else if (vista.tipo === "evento") {
+          const j = await api("/api/mision/" + encodeURIComponent(vista.id));
+          main().replaceChildren(panelEjercicio({ ...j, reiniciar: true, api: (a, d) => api(`/api/mision/${a}`, { ...d, id: vista.id }) }));
+        } else if (vista.tipo === "diaria") {
+          const j = await api("/api/diaria");
+          main().replaceChildren(panelEjercicio({ ...j, sinPracticar: true, api: (a, d) => api(`/api/diaria/${a}`, d) }));
+        }
+      });
+      if (!main().children.length || main().textContent === "Cargando…") main().innerHTML = '<div class="card">Esta sección todavía no está disponible.</div>';
+    }
+
+    function pintarNivel() {
+      const n = nivelDe(vista.n);
+      const tabs = [["teoria", "📖 Teoría"], ["ejemplos", "⚡ Ejemplos"], ["misiones", "🎯 Misiones"], ["evaluacion", "📝 Evaluación"]];
+      const puedeRepasar = n.tiene_repaso && ["actual", "pendiente"].includes(n.estado) && (n.vidas * 2 < n.max_vidas) && !n.repaso_usado;
+      if (puedeRepasar) tabs.push(["repaso", "🔁 Repaso"]);
+      else if (vista.tab === "repaso") vista.tab = "misiones";
+      main().innerHTML = `<h1 class="t">Nivel ${n.numero}: ${esc(n.titulo)}</h1>
+    <div class="tabs">${tabs.map(([k, t]) => `<button class="tab${vista.tab === k ? " activo" : ""}" data-t="${k}">${t}</button>`).join("")}</div>
+    <div id="contenido"></div>`;
+      main().querySelectorAll(".tab").forEach(b => b.onclick = () => { vista.tab = b.dataset.t; pintarNivel(); });
+      const destino = $("#contenido");
+      seguro(async () => {
+        if (vista.tab === "teoria") {
+          const j = await api("/api/nivel/" + n.numero);
+          destino.innerHTML = teoriaHtml(j.teoria) + '<div class="barra"><button class="primario" id="irm">Ir a las misiones →</button></div>';
+          $("#irm").onclick = () => { vista.tab = "misiones"; pintarNivel(); };
+        } else if (vista.tab === "ejemplos") {
+          const j = await api("/api/nivel/" + n.numero);
+          const bloques = j.bloques_ejemplos || [{ titulo: "Ejemplos", codigo: j.ejemplos }];
+          destino.innerHTML = `<div class="card"><p>Edita cualquier ejemplo a la izquierda y pulsa <b>▶ Probar</b> para ver su resultado a la derecha.</p></div>` +
+            bloques.map((b, idx) => `<div class="card">
+              <h3 class="t" style="margin-top:0">⚡ ${esc(b.titulo)}</h3>
+              <div class="ej-grid">
+                <div>
+                  <div class="editor-wrap"><div class="lineas"></div><textarea class="editor ej-ed" data-idx="${idx}" spellcheck="false" wrap="off" style="min-height:110px"></textarea></div>
+                  <div class="barra"><button class="primario" data-run="${idx}">▶ Probar</button><button data-reset="${idx}">↺ Restaurar</button></div>
+                </div>
+                <div class="salida ej-out" data-out="${idx}" style="color:var(--gris)">Pulsa «▶ Probar» para ver el resultado aquí.</div>
+              </div>
+            </div>`).join("");
+          const eds = [...destino.querySelectorAll(".ej-ed")];
+          eds.forEach((ed, idx) => {
+            ed.value = bloques[idx].codigo;
+            conLineas(ed);
+            ed.addEventListener("keydown", ev => { if (ev.key === "Tab") { ev.preventDefault(); ed.setRangeText("    ", ed.selectionStart, ed.selectionEnd, "end"); } });
+          });
+          destino.querySelectorAll("[data-run]").forEach(btn => btn.onclick = () => seguro(async () => {
+            const idx = +btn.dataset.run;
+            const out = destino.querySelector(`.ej-out[data-out="${idx}"]`);
+            const contexto = eds.slice(0, idx).map(e => e.value).join("\n");
+            out.style.color = "var(--gris)";
+            out.textContent = "Ejecutando…";
+            const r = await api("/api/ejemplos/ejecutar", { numero: n.numero, codigo: eds[idx].value, contexto });
+            if (r.error) {
+              out.style.color = "#ffb4b4";
+              out.textContent = r.error;
+            } else if (!r.salida.length) {
+              out.style.color = "var(--gris)";
+              out.textContent = "(Sin salida en pantalla: solo creó o modificó variables.)";
+            } else {
+              out.style.color = "#b6ffb0";
+              out.textContent = r.salida.join("\n");
+            }
+          }));
+          destino.querySelectorAll("[data-reset]").forEach(btn => btn.onclick = () => {
+            const idx = +btn.dataset.reset;
+            eds[idx].value = bloques[idx].codigo;
+            eds[idx]._lineas();
+            const out = destino.querySelector(`.ej-out[data-out="${idx}"]`);
+            out.style.color = "var(--gris)";
+            out.textContent = "Pulsa «▶ Probar» para ver el resultado aquí.";
+          });
+        } else if (vista.tab === "misiones") {
+          await pintarMisiones(n, destino);
+        } else if (vista.tab === "evaluacion") {
+          await pintarEvaluacion(n, destino);
+        } else if (vista.tab === "repaso") {
+          const j = await api("/api/repaso/" + n.numero);
+          destino.replaceChildren(panelEjercicio({ ...j, sinPracticar: true, api: (a, d) => api(`/api/repaso/${a}`, { ...d, nivel: n.numero }) }));
+        }
+      });
+    }
+
+    async function pintarMisiones(n, destino) {
+      if (!["actual", "pendiente"].includes(n.estado) && n.estado !== "aprobado") {
+        const ant = n.numero - 1;
+        destino.innerHTML = n.estado === "desbloqueado"
+          ? `<div class="card">Este nivel está <b>desbloqueado</b>.<div class="barra"><button class="primario" id="ent">Empezar nivel</button></div></div>`
+          : `<div class="card">🔒 Este nivel está <b>bloqueado</b>. Completa y aprueba el <b>Nivel ${ant}</b> para continuar.<div class="barra"><button class="primario" id="irAnt">▶️ Ir al Nivel ${ant}</button></div></div>`;
+        const b = $("#ent");
+        if (b) b.onclick = () => seguro(async () => { const j = await api("/api/nivel/entrar", { nivel: n.numero }); S = j.estado; pintarHud(); pintarNav(); pintarNivel(); });
+        const bAnt = $("#irAnt");
+        if (bAnt) bAnt.onclick = () => { vista = { tipo: "nivel", n: ant, tab: "misiones", inicializada: true }; misionSel = null; pintarNav(); pintarNivel(); };
+        return;
+      }
+      const selValida = n.misiones.find(m => m.id === misionSel && m.desbloqueada);
+      if (!selValida)
+        misionSel = (n.misiones.find(m => m.desbloqueada && !m.entregada) || n.misiones[0]).id;
+      destino.innerHTML = `<div class="grid"><div class="lista"></div><div id="panel"></div></div>`;
+      pintarListaMisiones(destino, misionSel);
+      const id = misionSel;
+      const j = await api("/api/mision/" + encodeURIComponent(id));
+      const ponerPaso = (contenedor, lista, sel) => {
+        const idx = lista.findIndex(m => m.id === sel);
+        const sig = lista[idx + 1];
+        const b = document.createElement("button");
+        b.style.marginTop = ".6rem";
+        if (sig && sig.desbloqueada && !sig.entregada) {
+          b.className = "primario"; b.textContent = "Siguiente misión →";
+          b.onclick = () => { misionSel = sig.id; pintarMisiones(nivelDe(vista.n), destino); window.scrollTo({ top: 0, behavior: "smooth" }); };
+          contenedor.appendChild(b);
+        } else if (lista.every(m => m.entregada)) {
+          b.className = "oficial"; b.textContent = "📝 Ir a la Evaluación →";
+          b.onclick = () => { vista.tab = "evaluacion"; pintarNivel(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+          contenedor.appendChild(b);
+        }
+      };
+      $("#panel").replaceChildren(panelEjercicio({
+        ...j, reiniciar: true,
+        api: (a, d) => api(`/api/mision/${a}`, { ...d, id }),
+        alEntregar: r => {
+          const sel = misionSel;
+          pintarListaMisiones(destino, sel);
+          if (r.informe && r.informe.aprobado) {
+            ponerPaso($("#panel .resultado"), nivelDe(vista.n).misiones, sel);
+          }
+        }
+      }));
+      if (j.entregada) {
+        ponerPaso($("#panel .resultado"), nivelDe(vista.n).misiones, id);
+      }
+    }
+    function pintarListaMisiones(destino, sel) {
+      const n = nivelDe(vista.n), lista = destino.querySelector(".lista");
+      if (!lista) return;
+      lista.innerHTML = n.misiones.map(m => {
+        const ico = m.entregada ? "✅" : m.desbloqueada ? "⬜" : "🔒";
+        const cls = (m.id === sel ? " activo" : "") + (m.desbloqueada ? "" : " bloqueado");
+        return `<button class="item${cls}" data-m="${m.id}"${m.desbloqueada ? "" : " disabled"}>${ico} ${esc(m.titulo)}
+      <small>${esc(m.anime)} · ${m.xp} XP</small></button>`;
+      }).join("");
+      lista.querySelectorAll("[data-m]:not(:disabled)").forEach(b => b.onclick = () => { misionSel = b.dataset.m; pintarMisiones(nivelDe(vista.n), destino); });
+    }
+
+    async function pintarEvaluacion(n, destino) {
+      const j = await api("/api/evaluacion/" + n.numero);
+      const tituloEv = j.modo_reintento
+        ? `Corrección de evaluación — Nivel ${n.numero} (Versión ${esc(j.version)})`
+        : `Evaluación del nivel ${n.numero} (Versión ${esc(j.version)})`;
+      const notaReintento = j.modo_reintento
+        ? `<div class="caso bien"><b>✅ Ya aprobados (${j.aprobados.length}):</b> ${j.aprobados.map(i => "Reto " + i).join(", ")}. Solo corrige los ${j.retos.length} retos pendientes.</div>`
+        : "";
+      const sinPuntos = c => c.replace(/\r\n/g, "\n").replace(/^(\s*\w+\s*=\s*)\.\.\.\s*$/gm, "$1");
+      const paraEvaluar = c => c.replace(/\r\n/g, "\n").replace(/^(\s*\w+\s*=\s*)$/gm, "$1...");
+      const valorPred = codigo => {
+        const m = codigo.replace(/\r\n/g, "\n").split("\n").map(l => l.match(/^\s*respuesta\s*=\s*(.*)$/)).filter(Boolean).pop();
+        const v = m ? m[1].trim() : "";
+        return v === "..." ? "" : v;
+      };
+      destino.innerHTML = `<div class="card"><h2 class="t">${tituloEv}</h2>
+    <p>${j.modo_reintento ? `Solo los <b>${j.retos.length}</b> retos que fallaste.` : `${j.retos.length} retos. Se aprueba con <b>70 %</b>.`} Cada reto fallado cuesta una vida. Vidas: <b>${j.vidas}</b>.</p>
+    ${notaReintento}</div>
+    ${j.retos.map(r => {
+      const cuerpo = r.tipo === "predecir"
+        ? `${md(r.enunciado || "")}<pre><code>${resaltar((r.codigo_pregunta || "").trim())}</code></pre>
+           <div class="pred-row"><code>respuesta =</code><input class="pred-input ev-campo" data-i="${r.indice}" data-tipo="predecir" placeholder='ej: 5 o "texto"' spellcheck="false" autocomplete="off"></div>`
+        : `${md(r.enunciado || "")}<div class="editor-wrap"><div class="lineas"></div><textarea class="editor ev-campo" data-i="${r.indice}" data-tipo="${esc(r.tipo || "escribir")}" spellcheck="false" wrap="off" style="min-height:140px"></textarea></div>`;
+      return `<div class="card"><b>Reto ${r.indice}</b>${cuerpo}<div class="reto-res" data-i="${r.indice}"></div></div>`;
+    }).join("")}
+    <div class="barra"><button class="oficial" id="ev">${j.modo_reintento ? "★ Entregar corrección" : "★ Entregar evaluación"}</button></div><div id="resEv"></div>`;
+      const campos = [...destino.querySelectorAll(".ev-campo")];
+      const codigoCampo = c => c.dataset.tipo === "predecir"
+        ? `respuesta = ${c.value.trim() || "..."}`
+        : paraEvaluar(c.value);
+      campos.forEach((c, i) => {
+        if (c.dataset.tipo === "predecir") {
+          c.value = valorPred(j.retos[i].codigo);
+        } else {
+          c.value = sinPuntos(j.retos[i].codigo);
+          conLineas(c);
+          c.addEventListener("keydown", ev => { if (ev.key === "Tab") { ev.preventDefault(); c.setRangeText("    ", c.selectionStart, c.selectionEnd, "end"); } });
+        }
+        c.addEventListener("blur", () => api("/api/evaluacion/guardar", { nivel: n.numero, indice: +c.dataset.i, codigo: codigoCampo(c) }).catch(() => { }));
+      });
+      const reunir = () => campos.map(c => ({ indice: +c.dataset.i, codigo: codigoCampo(c) }));
+      $("#ev").onclick = () => seguro(async () => {
+        if (!confirm("Entrega oficial: cada reto fallado cuesta una vida. ¿Entregar?")) return;
+        let r = await api("/api/evaluacion/entregar", { nivel: n.numero, version: j.version, retos: reunir() });
+        if (r.sin_resolver) {
+          if (!confirm("Hay retos sin resolver (" + r.sin_resolver.join(", ") + "). Cada uno costará una vida. ¿Entregar igualmente?")) return;
+          r = await api("/api/evaluacion/entregar", { nivel: n.numero, version: j.version, retos: reunir(), igual: true });
+        }
+        $("#ev").disabled = true;
+        S = r.estado; pintarHud(); pintarNav();
+        const motivo = x => {
+          const fallo = (x.casos || []).flatMap(c => c.fallos || [])[0];
+          return fallo ? `<pre>${esc(fallo.split("\n")[0])}</pre>` : "";
+        };
+        r.informes.forEach((x, i) => {
+          const slot = destino.querySelector(`.reto-res[data-i="${i + 1}"]`);
+          if (slot) slot.innerHTML = `<div class="caso ${x.aprobado ? "bien" : "fallo"}" style="margin-top:.5rem">${x.aprobado ? "✅ Correcto" : "❌ Fallado"}${x.aprobado ? "" : motivo(x)}</div>`;
+        });
+        $("#resEv").innerHTML = `<div class="caso ${r.aprobada ? "bien" : "fallo"}"><b>Resultado: ${r.aciertos} de ${r.total} retos correctos</b></div>` +
+          r.mensajes.map(m => `<div class="msg">${esc(m)}</div>`).join("");
+        const sigNivel = nivelDe(n.numero + 1);
+        if (sigNivel && sigNivel.estado === "desbloqueado") {
+          const b = document.createElement("button");
+          b.className = "primario"; b.textContent = `▶️ Empezar Nivel ${sigNivel.numero} →`; b.style.marginTop = ".6rem";
+          b.onclick = () => seguro(async () => {
+            const e = await api("/api/nivel/entrar", { nivel: sigNivel.numero });
+            S = e.estado; vista = { tipo: "nivel", n: sigNivel.numero, tab: "teoria", inicializada: true };
+            misionSel = null; pintarHud(); pintarNav(); pintarNivel(); window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+          $("#resEv").appendChild(b);
+        } else if (S.jefe && S.jefe.disponible && !S.jefe.vencido) {
+          const b = document.createElement("button");
+          b.className = "oficial"; b.textContent = `🐢 Enfrentar a ${S.jefe.nombre} →`; b.style.marginTop = ".6rem";
+          b.onclick = () => { vista = { tipo: "jefe", inicializada: true }; pintarNav(); pintarMain(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+          $("#resEv").appendChild(b);
+        } else if (!r.aprobada) {
+          const bar = document.createElement("div");
+          bar.className = "barra";
+          if (r.reintento_disponible && S.puntos >= (r.costo_reintento || 50)) {
+            const br = document.createElement("button");
+            br.className = "oficial";
+            br.textContent = r.rescate
+              ? `🛟 Salvar intento y corregir solo los fallados (${r.costo_reintento} pts · 1 vida)`
+              : `🪙 Corregir solo los fallados (${r.costo_reintento} pts · conservas ${r.vidas_restantes} vidas)`;
+            br.onclick = () => seguro(async () => {
+              if (!confirm(`¿Canjear ${r.costo_reintento} puntos para corregir solo los retos que fallaste?`)) return;
+              const res = await api("/api/evaluacion/reintentar", { nivel: n.numero });
+              S = res.estado; pintarHud(); pintarNav();
+              aviso(res.mensajes.join("\n") || "Segunda oportunidad activada.", true);
+              pintarEvaluacion(nivelDe(n.numero), destino);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            });
+            bar.appendChild(br);
+          }
+          if (!r.reiniciado) {
+            const b = document.createElement("button");
+            b.className = "primario"; b.textContent = `🔄 Cargar nuevos retos (Versión ${r.nueva_version}) →`;
+            b.onclick = () => { pintarEvaluacion(nivelDe(n.numero), destino); window.scrollTo({ top: 0, behavior: "smooth" }); };
+            bar.appendChild(b);
+          } else {
+            const b = document.createElement("button");
+            b.className = "primario"; b.textContent = `🎯 Volver a las Misiones del Nivel ${n.numero} →`;
+            b.onclick = () => { vista.tab = "misiones"; misionSel = null; pintarNivel(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+            bar.appendChild(b);
+          }
+          $("#resEv").appendChild(bar);
+        }
+      });
+    }
+
+    const bSubir = $("#subir");
+    window.addEventListener("scroll", () => { bSubir.style.display = window.scrollY > 250 ? "block" : "none"; });
+    bSubir.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+
+    cargarEstado().then(pintarMain).catch(e => aviso(e.message));
+  </script>
+</body>
+
+</html>

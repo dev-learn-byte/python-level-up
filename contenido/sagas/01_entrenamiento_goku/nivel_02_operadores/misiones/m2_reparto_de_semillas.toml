@@ -29,7 +29,9 @@ sobran = ...
 pistas = [
     "Hay un operador para repartir en partes iguales y otro para saber lo que sobra.",
     "La división normal (/) da decimales, y aquí no se pueden partir semillas.",
-    "Repartir es // y lo que sobra es %.",
+    "La división entera se escribe con dos barras (//) y el resto con el símbolo de porcentaje (%).",
+    "para_cada_uno se calcula dividiendo semillas entre guerreros con //.",
+    "sobran se calcula con semillas % guerreros.",
 ]
 
 [[casos]]

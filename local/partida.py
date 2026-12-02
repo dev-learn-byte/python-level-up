@@ -114,9 +114,10 @@ class Partida:
             guardado = json.loads(self.archivo.read_text(encoding="utf-8"))
             self.estado = Estado.desde_dict(guardado["estado"])
             self.local = guardado["local"]
+            self.local.setdefault("reintento_eval", {})
         else:
             self.estado = Estado.nuevo(self.catalogo)
-            self.local = {"entregas": [], "pistas": {}, "repasos": [], "evaluaciones": {}}
+            self.local = {"entregas": [], "pistas": {}, "repasos": [], "evaluaciones": {}, "reintento_eval": {}}
 
     def guardar(self) -> None:
         """Guarda de forma segura: escribe aparte y conserva la copia anterior."""
@@ -227,6 +228,10 @@ class Partida:
         })
         self.guardar()
 
+    def pistas_usadas_nivel(self, numero: int) -> int:
+        """Total de pistas desbloqueadas entre todas las misiones del intento actual del nivel."""
+        return sum(self.local["pistas"].get(m["id"], 0) for m in self.niveles[numero]["misiones"])
+
     def pista(self, identificador: str) -> tuple[list[str], int]:
         """Desbloquea la siguiente pista. Devuelve (pistas visibles, puntos pagados)."""
         tipo, numero, ejercicio = self.ejercicio(identificador)
@@ -235,9 +240,17 @@ class Partida:
     def _siguiente_pista(self, clave: str, pistas: list[str], nivel: int | None) -> tuple[list[str], int]:
         vistas = self.local["pistas"].get(clave, 0)
         pagado = 0
-        if vistas < len(pistas):
-            # La primera pista es gratis. Las siguientes de una misión cuestan puntos.
-            if vistas >= 1 and nivel is not None:
+        if nivel is not None:
+            limite_nivel = self.catalogo.config.pistas_por_nivel
+            usadas_nivel = self.pistas_usadas_nivel(nivel)
+            if usadas_nivel >= limite_nivel:
+                raise NoDisponible(
+                    f"Ya usaste las {limite_nivel} pistas disponibles para el Nivel {nivel}."
+                )
+            if vistas >= len(pistas):
+                raise NoDisponible("Esta misión ya no tiene más pistas nuevas.")
+            # La primera pista del nivel es gratis. Las siguientes cuestan puntos.
+            if usadas_nivel >= 1:
                 resultado = self._aplicar(
                     tipo="comprar_pista", nivel=nivel, mision=clave, numero=vistas + 1,
                 )
@@ -245,7 +258,11 @@ class Partida:
             vistas += 1
             self.local["pistas"][clave] = vistas
             self.guardar()
-        return pistas[:vistas], pagado
+        elif vistas < len(pistas):
+            vistas += 1
+            self.local["pistas"][clave] = vistas
+            self.guardar()
+        return [pistas[i % len(pistas)] for i in range(vistas)], pagado
 
     # ------------------------------------------------------------------ niveles
 
@@ -277,8 +294,12 @@ class Partida:
         if not archivo.exists():
             raise NoDisponible(f"El nivel {numero} no tiene repaso: no hay niveles anteriores.")
         progreso = self.estado.niveles[numero]
-        if progreso.vidas >= self.catalogo.config.vidas_por_nivel:
-            raise NoDisponible("Ya tienes todas las vidas: no necesitas el repaso.")
+        max_vidas = self.catalogo.config.vidas_por_nivel
+        if progreso.vidas * 2 >= max_vidas:
+            umbral = (max_vidas - 1) // 2
+            raise NoDisponible(
+                f"El repaso se activa cuando te quedan {umbral} vidas o menos (ahora tienes {progreso.vidas}/{max_vidas})."
+            )
         if f"{numero}-{progreso.intentos}" in self.local["repasos"]:
             raise NoDisponible("Ya hiciste el repaso de este intento de nivel.")
         preguntas = elegir_repaso(leer_toml(archivo), semilla=numero * 1000 + progreso.intentos)
@@ -338,7 +359,9 @@ class Partida:
         for indice, reto in enumerate(retos, start=1):
             archivo = carpeta / f"reto_{indice:02d}.py"
             original = _archivo_de_reto(indice, len(retos), numero, reto).strip()
-            if not archivo.exists() or archivo.read_text(encoding="utf-8").strip() == original:
+            limpia = "respuesta = ..." if reto["tipo"] == "predecir" else reto["plantilla"].strip()
+            texto = archivo.read_text(encoding="utf-8").strip() if archivo.exists() else ""
+            if not texto or texto in (original, limpia):
                 pendientes.append(archivo.name)
         return pendientes
 
@@ -350,18 +373,85 @@ class Partida:
             raise NoDisponible(f"Primero abre la evaluación con: py jugar.py evaluacion {numero}")
         retos = self._retos(numero)
         self._permitida(tipo="rendir_evaluacion", nivel=numero, aciertos=len(retos))
-        informes = []
+        version_usada = self.estado.niveles[numero].version_evaluacion
+        informes, codigos = [], {}
         for indice, reto in enumerate(retos, start=1):
             codigo = self._leer(carpeta / f"reto_{indice:02d}.py", f"evaluacion {numero}")
+            codigos[str(indice)] = codigo
             informes.append(self._evaluar("evaluar_reto", reto=reto, codigo=codigo))
             self._registrar(f"evaluacion:{numero}:{reto.get('formato', reto['tipo'])}:{indice}", codigo, informes[-1].aprobado)
         aciertos = sum(informe.aprobado for informe in informes)
         resultado = self._aplicar(tipo="rendir_evaluacion", nivel=numero, aciertos=aciertos)
         self._archivar([carpeta], f"evaluacion_nivel_{numero}")
         self.local["evaluaciones"].pop(str(numero), None)
-        self.guardar()
         if resultado.ocurrio("nivel_reiniciado"):
             self._archivar_nivel(numero)
+        if resultado.ocurrio("evaluacion_aprobada"):
+            self.local["reintento_eval"].pop(str(numero), None)
+        else:
+            aprobados = [i for i, inf in enumerate(informes, start=1) if inf.aprobado]
+            fallados = [i for i, inf in enumerate(informes, start=1) if not inf.aprobado]
+            self.local["reintento_eval"][str(numero)] = {
+                "version": version_usada,
+                "aprobados": aprobados,
+                "fallados": fallados,
+                "codigos": {str(i): codigos[str(i)] for i in fallados},
+                "rescate": resultado.ocurrio("nivel_reiniciado"),
+                "activo": False,
+            }
+        self.guardar()
+        return informes, resultado
+
+    def evaluacion_canjear_reintento(self, numero: int | None = None) -> tuple[dict, Resultado]:
+        """Canjea puntos para corregir solo los retos fallados de la evaluación."""
+        numero = self._nivel(numero)
+        info = self.local["reintento_eval"].get(str(numero))
+        if not info or info.get("activo"):
+            raise NoDisponible("No hay un reintento disponible para esta evaluación.")
+        resultado = self._aplicar(
+            tipo="canjear_reintento_evaluacion", nivel=numero, rescate=bool(info["rescate"]),
+        )
+        carpeta = self.carpeta_evaluacion(numero)
+        for indice in info["fallados"]:
+            self._crear(carpeta / f"reto_{indice:02d}.py", info["codigos"][str(indice)])
+        info["activo"] = True
+        self.local["evaluaciones"][str(numero)] = info["version"]
+        self.guardar()
+        return info, resultado
+
+    def evaluacion_reintento_entregar(self, numero: int | None = None) -> tuple[list[Informe], Resultado]:
+        """Evalúa solo los retos fallados tras el canje de puntos."""
+        from evaluador.comprobaciones import ResultadoCaso
+        numero = self._nivel(numero)
+        info = self.local["reintento_eval"].get(str(numero))
+        if not info or not info.get("activo"):
+            raise NoDisponible("Primero canjea el reintento de esta evaluación.")
+        carpeta = self.carpeta_evaluacion(numero)
+        retos = self._retos(numero)
+        nuevos_informes = {}
+        for indice in info["fallados"]:
+            reto = retos[indice - 1]
+            codigo = self._leer(carpeta / f"reto_{indice:02d}.py", f"evaluacion {numero}")
+            inf = self._evaluar("evaluar_reto", reto=reto, codigo=codigo)
+            nuevos_informes[indice] = inf
+            self._registrar(f"evaluacion:{numero}:{reto.get('formato', reto['tipo'])}:{indice}", codigo, inf.aprobado)
+        nuevos_aciertos = sum(inf.aprobado for inf in nuevos_informes.values())
+        nuevos_fallos = len(info["fallados"]) - nuevos_aciertos
+        aciertos_totales = len(info["aprobados"]) + nuevos_aciertos
+        resultado = self._aplicar(
+            tipo="resolver_reintento_evaluacion", nivel=numero,
+            aciertos=aciertos_totales, fallos=nuevos_fallos,
+        )
+        self._archivar([carpeta], f"evaluacion_nivel_{numero}")
+        self.local["evaluaciones"].pop(str(numero), None)
+        self.local["reintento_eval"].pop(str(numero), None)
+        if resultado.ocurrio("nivel_reiniciado"):
+            self._archivar_nivel(numero)
+        self.guardar()
+        informes = [
+            Informe([ResultadoCaso(f"Reto {i}")]) if i in info["aprobados"] else nuevos_informes[i]
+            for i in range(1, len(retos) + 1)
+        ]
         return informes, resultado
 
     # ------------------------------------------------------------------ jefe

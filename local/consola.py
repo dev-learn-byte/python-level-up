@@ -21,7 +21,7 @@ PYTHON LEVEL UP - versión local
     py jugar.py mision <nombre>        muestra la misión y crea tu archivo
     py jugar.py practicar <nombre>     gratis: prueba tu código y explica los errores
     py jugar.py entregar <nombre>      oficial: si falla, cuesta una vida
-    py jugar.py pista <nombre>         la primera es gratis; las demás cuestan 10 puntos
+    py jugar.py pista <nombre>         5 por nivel (la 1.ª gratis; las demás 10 puntos)
 
   Nivel
     py jugar.py evaluacion [nivel]             crea los archivos de los retos
@@ -29,6 +29,10 @@ PYTHON LEVEL UP - versión local
     py jugar.py repaso [nivel] [entregar]      si sale perfecto, recuperas una vida
     py jugar.py semilla [nivel]                Semilla del Ermitaño: +1 vida por 50 puntos
     py jugar.py entrar <nivel>                 empieza un nivel desbloqueado
+
+  Interfaz visual
+    py jugar.py web                    abre el juego en el navegador (--puerto N, --sin-abrir)
+    py jugar.py web --celular          además lo deja abrir desde tu celular (misma Wi-Fi)
 
   Jefe y extras
     py jugar.py jefe [practicar|entregar|pista]
@@ -71,11 +75,13 @@ def mostrar_resultado(partida: Partida, resultado, vidas: int | None = None) -> 
         print(f"  Perdiste {cuantas}.{resto}")
     mensajes = {
         "recompensa_repetida": "Ya habías cobrado esta recompensa: no se paga dos veces.",
+        "reentrenamiento": "🎉 ¡Felicidades! La dominaste otra vez (+50 % XP y puntos).",
         "bono_racha": "¡Racha! Tres misiones nuevas seguidas: bono de puntos.",
         "nivel_reiniciado": "Te quedaste sin vidas: el nivel empieza de nuevo. Conservas tus XP y puntos.\n"
                             "  Tus archivos anteriores están en mis_soluciones/intentos/.",
         "evaluacion_aprobada": "¡Evaluación aprobada!",
         "evaluacion_reprobada": "Evaluación no superada.",
+        "reintento_evaluacion_activado": "¡Segunda oportunidad activada! Corrige solo los retos que fallaste.",
         "jefe_vencido": "¡Venciste al jefe!",
         "jefe_resiste": "El jefe sigue en pie: faltan requisitos por cumplir.",
         "jefe_reiniciado": "Te quedaste sin vidas contra el jefe: el combate empieza de nuevo.",
@@ -128,6 +134,9 @@ def orden_estado(partida: Partida, _) -> None:
     print("=" * 60)
     print(f"  {titulo_nivel(partida, numero)}  [{progreso.estado.value}]")
     print(f"  Vidas:  {barra(progreso.vidas, partida.catalogo.config.vidas_por_nivel)}")
+    max_pistas = partida.catalogo.config.pistas_por_nivel
+    usadas_pistas = min(partida.pistas_usadas_nivel(numero), max_pistas)
+    print(f"  Pistas: {usadas_pistas}/{max_pistas} usadas en este nivel")
     print(f"  XP:     {estado.xp}")
     print(f"  Puntos: {estado.puntos}")
     print(f"  Transformación: {estado.transformaciones[-1] if estado.transformaciones else 'ninguna todavía'}")
@@ -210,7 +219,7 @@ def orden_entregar(partida: Partida, args) -> None:
 def orden_pista(partida: Partida, args) -> None:
     pistas, pagado = partida.pista(args.nombre)
     if pagado:
-        print(f"  Pagaste {pagado} puntos. Te quedan {partida.estado.puntos}.")
+        print(f"  Usaste {pagado} puntos. Te quedan {partida.estado.puntos}.")
     for indice, pista in enumerate(pistas, start=1):
         print(f"  Pista {indice}: {pista}")
 
@@ -319,6 +328,11 @@ def orden_eventos(partida: Partida, _) -> None:
     print("  Se juegan igual que una misión: py jugar.py mision <nombre>")
 
 
+def orden_web(partida: Partida, args) -> None:
+    from .web import iniciar_servidor
+    iniciar_servidor(partida, puerto=args.puerto, abrir=not args.sin_abrir, celular=args.celular)
+
+
 class Analizador(argparse.ArgumentParser):
     """No imprime los mensajes en inglés de argparse: `main` da el aviso."""
 
@@ -369,6 +383,10 @@ def crear_analizador() -> argparse.ArgumentParser:
     orden("jefe", orden_jefe, accion("practicar", "entregar", "pista"))
     orden("diaria", orden_diaria, accion("entregar"))
     orden("eventos", orden_eventos)
+    orden("web", orden_web,
+          lambda sub: sub.add_argument("--puerto", type=int, default=8000),
+          lambda sub: sub.add_argument("--sin-abrir", action="store_true"),
+          lambda sub: sub.add_argument("--celular", action="store_true"))
     return analizador
 
 

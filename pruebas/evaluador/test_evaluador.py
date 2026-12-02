@@ -62,6 +62,16 @@ def test_cada_error_se_explica_con_su_linea(codigo, tipo, linea):
     assert tipo in error.texto() and f"línea {linea}" in error.texto()
 
 
+def test_el_error_dice_que_nombre_y_que_linea_fallaron():
+    texto = ejecutar('a = 1\nes_saiyajin = true;').error.texto()
+    assert "«true»" in texto and "True" in texto
+    assert "Tu línea 2: es_saiyajin = true;" in texto
+    assert "Mensaje de Python: name 'true' is not defined" in texto
+    assert "«Goku»" in ejecutar("nombre = Goku").error.texto()
+    assert "«doce»" not in ejecutar('n = int("doce")').error.texto()   # el valor va con comillas
+    assert "'doce'" in ejecutar('n = int("doce")').error.texto()
+
+
 def test_el_numero_de_linea_es_correcto_tambien_con_seccion_de_datos():
     codigo = "# === DATOS ===\nx = 1\n\n# === TU CÓDIGO ===\ny = x\nz = y / 0"
     assert ejecutar(codigo, datos={"x": 5}).error.linea == 6
@@ -170,6 +180,18 @@ def test_prediccion_equivocada_no_revela_la_respuesta():
 def test_prediccion_con_el_tipo_equivocado_avisa_del_tipo():
     informe = evaluar_prediccion('respuesta_1 = "5"\nrespuesta_2 = "float"\nrespuesta_3 = "Hola 7"', PREGUNTAS)
     assert "debería ser de tipo int" in informe.texto()
+
+
+def test_un_error_en_una_prediccion_no_marca_mal_las_demas():
+    informe_fin = evaluar_prediccion('respuesta_1 = 5\nrespuesta_2 = "float"\nrespuesta_3 = siete', PREGUNTAS)
+    assert [c.ok for c in informe_fin.casos] == [True, True, False]
+    assert informe_fin.aciertos == 2
+    assert "NameError en la línea 3" in informe_fin.casos[2].fallos[0]
+
+    informe_inicio = evaluar_prediccion('respuesta_1 = siete\nrespuesta_2 = "float"\nrespuesta_3 = "Hola 7"', PREGUNTAS)
+    assert [c.ok for c in informe_inicio.casos] == [False, True, True]
+    assert informe_inicio.aciertos == 2
+    assert "NameError en la línea 1" in informe_inicio.casos[0].fallos[0]
 
 
 # --- Retos de evaluación ---

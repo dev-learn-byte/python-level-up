@@ -31,7 +31,7 @@ La teoría debe tener las secciones `## Para niños`,
 | `xp`, `puntos` | 10 y 10 para Dragon Ball; 15 y 15 para misiones especiales |
 | `enunciado` | Texto en Markdown |
 | `plantilla` | El código inicial que recibe el alumno |
-| `pistas` | Tres pistas, de la más general a la más concreta |
+| `pistas` | Cinco pistas, de la más general a la más concreta |
 | `requiere` | Textos que deben aparecer en el código (opcional) |
 
 ### Misiones de código

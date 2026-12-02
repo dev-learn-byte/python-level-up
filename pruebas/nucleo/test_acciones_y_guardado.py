@@ -77,6 +77,7 @@ def test_la_fecha_de_la_diaria_llega_como_texto(nuevo, cat):
 def test_todas_las_acciones_estan_registradas(cat):
     assert set(ACCIONES) == {
         "entrar_nivel", "entregar_mision", "rendir_evaluacion", "entregar_jefe",
+        "canjear_reintento_evaluacion", "resolver_reintento_evaluacion",
         "iniciar_salto", "resolver_salto", "comprar_semilla", "comprar_pista",
         "completar_repaso", "completar_diaria", "completar_evento",
     }

@@ -28,9 +28,11 @@ limpia = ...
 '''
 
 pistas = [
-    "Son tres arreglos, y hay un método para cada uno.",
-    "Los métodos se pueden encadenar con puntos, uno detrás de otro.",
+    "Son tres arreglos sobre la variable lectura, y hay un método para cada uno.",
+    "Para quitar espacios a los lados se usa .strip() y para pasar a minúsculas .lower().",
     "Para borrar un trozo, cámbialo por un texto vacío: .replace(\"?\", \"\").",
+    "Los métodos se pueden encadenar con puntos, uno detrás de otro.",
+    "Encadena los tres métodos sobre lectura: lectura.strip().replace(\"?\", \"\").lower().",
 ]
 
 [[casos]]

@@ -33,8 +33,10 @@ ficha = ...
 
 pistas = [
     "Una f-string empieza con f\" y las variables van entre llaves.",
-    "El formato se escribe dentro de las llaves, después de dos puntos.",
+    "Dentro de la f-string, coloca {nombre}, {poder} y {altura} separados por \" | \".",
+    "El formato numérico se escribe dentro de las llaves, después de dos puntos (:).",
     "El separador de miles es {poder:,} y los dos decimales son {altura:.2f}.",
+    "Recuerda añadir el espacio y la letra m al final: f\"{nombre} | Poder: {poder:,} | Altura: {altura:.2f} m\".",
 ]
 
 [[casos]]

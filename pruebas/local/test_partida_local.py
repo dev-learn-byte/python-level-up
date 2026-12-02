@@ -208,8 +208,8 @@ def test_sin_vidas_el_nivel_se_reinicia_y_los_archivos_se_archivan(partida):
     archivados = list((partida.trabajo / "intentos").rglob("*.py"))
     assert {a.name for a in archivados} == {"n1_ficha_goku.py", "n1_nombre_prohibido.py"}
 
-    entrega = resolver(partida, "n1_ficha_goku")                 # repetir no vuelve a pagar
-    assert entrega.resultado.ocurrio("recompensa_repetida") and partida.estado.xp == 10
+    entrega = resolver(partida, "n1_ficha_goku")                 # reentrenamiento: 50 %
+    assert entrega.resultado.ocurrio("reentrenamiento") and partida.estado.xp == 15
 
 
 # --- Evaluación ---

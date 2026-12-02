@@ -15,6 +15,8 @@ ACCIONES = {
     "entrar_nivel": (progresion.entrar_nivel, ("nivel",)),
     "entregar_mision": (progresion.entregar_mision, ("nivel", "mision", "correcta")),
     "rendir_evaluacion": (progresion.rendir_evaluacion, ("nivel", "aciertos")),
+    "canjear_reintento_evaluacion": (progresion.canjear_reintento_evaluacion, ("nivel", "rescate")),
+    "resolver_reintento_evaluacion": (progresion.resolver_reintento_evaluacion, ("nivel", "aciertos", "fallos")),
     "entregar_jefe": (progresion.entregar_jefe, ("saga", "requisitos_cumplidos")),
     "iniciar_salto": (saltos.iniciar_salto, ("destino",)),
     "resolver_salto": (saltos.resolver_salto, ("aciertos",)),
@@ -25,9 +27,9 @@ ACCIONES = {
     "completar_evento": (extras.completar_evento, ("evento", "correcta")),
 }
 _TIPOS = {
-    "nivel": int, "aciertos": int, "requisitos_cumplidos": int, "destino": int,
+    "nivel": int, "aciertos": int, "fallos": int, "requisitos_cumplidos": int, "destino": int,
     "numero": int, "mision": str, "saga": str, "evento": str,
-    "correcta": bool, "perfecto": bool,
+    "correcta": bool, "perfecto": bool, "rescate": bool,
 }
 
 

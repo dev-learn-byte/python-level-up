@@ -1,7 +1,10 @@
 """Evaluaciones de nivel: 70 % para aprobar y un fallo = una vida."""
 import pytest
 
-from nucleo import AccionInvalida, EstadoNivel, entrar_nivel, entregar_mision, rendir_evaluacion
+from nucleo import (
+    AccionInvalida, EstadoNivel, canjear_reintento_evaluacion, entrar_nivel,
+    entregar_mision, rendir_evaluacion, resolver_reintento_evaluacion,
+)
 from nucleo.progresion import aprueba
 
 from .conftest import aprobar, entregar_todo
@@ -102,3 +105,36 @@ def test_aciertos_invalidos_se_rechazan(nuevo, cat, aciertos):
     with pytest.raises(AccionInvalida) as error:
         rendir_evaluacion(estado, cat, 1, aciertos)
     assert error.value.codigo == "dato_invalido"
+
+
+def test_canjear_reintento_con_vidas_conserva_vidas_y_solo_resta_nuevos_fallos(nuevo, cat):
+    estado = entregar_todo(nuevo, cat, 1)
+    estado, _ = rendir_evaluacion(estado, cat, 1, 6)    # 4 fallos
+    vidas_antes = estado.niveles[1].vidas
+    assert vidas_antes >= 1 and estado.puntos >= 50
+    estado, _ = canjear_reintento_evaluacion(estado, cat, 1, False)
+    assert estado.niveles[1].vidas == vidas_antes
+    estado, res = resolver_reintento_evaluacion(estado, cat, 1, 10, 0)
+    assert res.ocurrio("evaluacion_aprobada") and estado.estado_de(2) is EstadoNivel.DESBLOQUEADO
+
+
+def test_reintento_con_1_vida_y_1_fallo_reinicia_el_nivel(nuevo, cat):
+    estado = entregar_todo(nuevo, cat, 1)
+    estado.niveles[1].vidas = 5
+    estado, _ = rendir_evaluacion(estado, cat, 1, 6)
+    estado, _ = canjear_reintento_evaluacion(estado, cat, 1, False)
+    estado, res = resolver_reintento_evaluacion(estado, cat, 1, 9, 1)
+    assert res.ocurrio("nivel_reiniciado") and estado.niveles[1].entregadas == set()
+
+
+def test_rescate_con_0_vidas_da_1_ultima_vida_y_restaura_misiones(nuevo, cat):
+    estado = entregar_todo(nuevo, cat, 1)
+    estado.niveles[1].vidas = 5
+    estado, res = rendir_evaluacion(estado, cat, 1, 5)  # 5 fallos -> 0 vidas y reinicia
+    assert res.ocurrio("nivel_reiniciado")
+    estado, _ = canjear_reintento_evaluacion(estado, cat, 1, True)
+    assert estado.niveles[1].vidas == 1 and len(estado.niveles[1].entregadas) == 6
+    estado, res = resolver_reintento_evaluacion(estado, cat, 1, 10, 0)
+    assert res.ocurrio("evaluacion_aprobada")
+    estado, _ = entrar_nivel(estado, cat, 2)
+    assert estado.niveles[2].vidas == cat.config.vidas_por_nivel

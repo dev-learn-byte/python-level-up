@@ -44,8 +44,10 @@ print("Sube de nivel:", sube)
 
 pistas = [
     "Un error hace que el programa se detenga. El otro no lo detiene, pero da un resultado equivocado.",
-    "¿De qué tipo es lo que llega de input()? ¿Se puede restar así?",
+    "¿De qué tipo es lo que llega de input()? Es texto, y no se puede restar un texto a un número.",
+    "Convierte la entrada a número entero en la primera línea: experiencia = int(input(\"Experiencia actual: \")).",
     "Mira la línea de sube: un solo = guarda un valor, y dos == hacen una pregunta.",
+    "Cambia la línea de sube para comparar si faltan es igual a cero: sube = faltan == 0.",
 ]
 
 [[casos]]

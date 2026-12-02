@@ -32,7 +32,9 @@ letras = ...
 pistas = [
     "Necesitas un método para las mayúsculas, una rebanada, una posición contada desde el final y una función que cuenta.",
     "Dos textos se pueden unir con el signo +. La última letra siempre está en la posición -1.",
-    "grito usa .upper() y + \"!\". inicio usa [:4]. letras usa len().",
+    "grito usa ataque.upper() y + \"!\".",
+    "inicio toma las cuatro primeras letras con la rebanada ataque[:4], y ultima es ataque[-1].",
+    "letras cuenta los caracteres del ataque con len(ataque).",
 ]
 
 [[casos]]

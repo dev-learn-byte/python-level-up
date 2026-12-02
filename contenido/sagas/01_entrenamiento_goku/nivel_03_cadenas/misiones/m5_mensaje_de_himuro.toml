@@ -1,5 +1,5 @@
 id = "n3_mensaje_de_himuro"
-titulo = "El mensaje frío de Himuro"
+titulo = "El mensaje tras el muro de hielo"
 anime = "Rompiendo el hielo"
 formato = "escribir"
 dispositivo = "pc"
@@ -7,13 +7,12 @@ xp = 15
 puntos = 15
 
 enunciado = '''
-**Misión especial de la oficina.**
+**Misión especial de la preparatoria.**
 
-Himuro le escribió un mensaje a Fuyutsuki, pero se puso tan nervioso que lo
-congeló: el mensaje salió **al revés** y con un copo de nieve `*` en el
-lugar de cada espacio.
+Minato le escribió un mensaje a Koyuki, pero entre los nervios y el "muro de hielo"
+el mensaje salió **al revés** y con un `*` en el lugar de cada espacio.
 
-Ayuda a Fuyutsuki a leerlo. Guarda en `descifrado` el mensaje arreglado:
+Ayuda a Koyuki a leerlo. Guarda en `descifrado` el mensaje arreglado:
 
 1. Dale la vuelta al texto.
 2. Cambia cada `*` por un espacio.
@@ -31,8 +30,10 @@ descifrado = ...
 
 pistas = [
     "Necesitas una rebanada especial para invertir y un método para cambiar un símbolo por otro.",
-    "Una rebanada con paso -1 recorre el texto al revés.",
-    "mensaje[::-1] invierte el texto. Después encadena .replace() para cambiar los copos.",
+    "Una rebanada con paso -1 ([::-1]) recorre el texto al revés.",
+    "Para cambiar un símbolo por otro se usa .replace(viejo, nuevo).",
+    "mensaje[::-1] invierte el texto. Después encadena .replace(\"*\", \" \") para cambiar los asteriscos por espacios.",
+    "Guarda el resultado en descifrado = mensaje[::-1].replace(\"*\", \" \").",
 ]
 
 [[casos]]

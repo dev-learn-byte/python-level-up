@@ -35,9 +35,11 @@ plantilla = '''
 '''
 
 pistas = [
-    "Lo que llega de input() es un texto. Para sumar las vueltas tienes que convertirlo primero.",
+    "Necesitas pedir dos datos con input(), primero las vueltas de la mañana y luego las de la tarde.",
+    "Lo que llega de input() es un texto. Para sumar las vueltas tienes que convertirlo primero con int().",
     "Guarda cada respuesta ya convertida, por ejemplo: manana = int(input(\"Vueltas de la mañana: \")).",
-    "Suma las dos variables en una tercera, y muéstrala con print(\"Total de vueltas:\", total). Los kilómetros son el total por 2.5.",
+    "Suma las dos variables en una tercera (total = manana + tarde) y calcula los kilómetros multiplicando total por 2.5.",
+    "Muestra los resultados con print(\"Total de vueltas:\", total) y print(\"Kilómetros:\", total * 2.5).",
 ]
 
 [[casos]]

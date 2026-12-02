@@ -34,8 +34,10 @@ palabras = ...
 
 pistas = [
     "Hay un método que pregunta cómo empieza un texto y otro que pregunta cómo termina. Los dos responden True o False.",
-    "Para exigir que se cumplan dos cosas a la vez se usa and.",
-    ".split() separa el texto en palabras, y len() cuenta cuántas salieron.",
+    "Usa canto.startswith(\"Oscuridad\") para empieza_bien y canto.endswith(\"¡Explosión!\") para termina_bien.",
+    "Para exigir que se cumplan dos cosas a la vez en canto_valido se usa and.",
+    ".split() separa el texto en una lista de palabras.",
+    "len(canto.split()) cuenta cuántas palabras salieron.",
 ]
 
 [[casos]]

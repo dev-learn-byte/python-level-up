@@ -25,8 +25,10 @@ respuesta_5 = ...
 
 pistas = [
     "Las comparaciones responden True o False. Las cuentas respetan el orden: primero multiplicar, después sumar.",
+    "En la pregunta 1, 9000 > 9000 es False porque 9000 es igual a 9000, no mayor.",
+    "En la pregunta 2, primero se hace 3 * 4 y al resultado se le suma 2.",
     "Con and tienen que cumplirse las dos partes. Con or basta una. not le da la vuelta.",
-    "La división con una sola barra siempre da un número decimal, aunque el resultado sea exacto.",
+    "La división con una sola barra siempre da un número decimal (8 / 2 es 4.0), aunque el resultado sea exacto.",
 ]
 
 [[preguntas]]

@@ -9,11 +9,12 @@ Hay cuatro formas de evaluar:
 - `evaluar_reto`: un reto de evaluación (de cualquiera de los dos tipos).
 - `evaluar_jefe`: el proyecto de un jefe, requisito por requisito.
 """
+import re
 from dataclasses import dataclass, field
 
 from .ejecucion import Ejecucion, codigo_del_alumno, ejecutar
 
-SIN_COMPLETAR = "Todavía no completaste `{nombre}`: cambia los tres puntos (...) por tu respuesta."
+SIN_COMPLETAR = "Todavía no completaste `{nombre}`: escribe tu respuesta después del signo =."
 
 
 @dataclass
@@ -174,6 +175,32 @@ def valor_mirado(pregunta: dict):
     return ej.variables[mirar]
 
 
+def _ejecutar_prediccion(codigo: str, nombres: list[str]) -> tuple[dict, dict]:
+    """Ejecuta las respuestas de predicción; si una línea falla, aísla las demás."""
+    ej = ejecutar(codigo)
+    if not ej.error:
+        return ej.variables, {}
+
+    lineas = codigo.splitlines()
+    variables = dict(ej.variables)
+    errores = {}
+    for nombre in nombres:
+        patron = re.compile(rf"^\s*{re.escape(nombre)}\b")
+        indices = [i for i, linea in enumerate(lineas) if patron.match(linea)]
+        if not indices:
+            continue
+        indice = indices[-1]
+        ej_i = ejecutar("\n" * indice + lineas[indice])
+        if ej_i.error:
+            errores[nombre] = ej_i.error
+        elif nombre in ej_i.variables:
+            variables[nombre] = ej_i.variables[nombre]
+
+    if not errores:
+        errores = {n: ej.error for n in nombres}
+    return variables, errores
+
+
 def evaluar_prediccion(codigo: str, preguntas: list[dict], nombres: list[str] | None = None) -> Informe:
     """Compara las respuestas del alumno con lo que el código realmente produce.
 
@@ -182,21 +209,21 @@ def evaluar_prediccion(codigo: str, preguntas: list[dict], nombres: list[str] | 
     ejecutando el código de cada pregunta.
     """
     nombres = nombres or [f"respuesta_{n}" for n in range(1, len(preguntas) + 1)]
-    ej = ejecutar(codigo)
+    variables, errores = _ejecutar_prediccion(codigo, nombres)
     resultados = []
     for nombre, pregunta in zip(nombres, preguntas):
         resultado = ResultadoCaso(nombre)
         pista = pregunta.get("pista", "")
         cola = f" Pista: {pista}" if pista else ""
-        if ej.error:
-            resultado.fallos.append(ej.error.texto())
-        elif nombre not in ej.variables:
+        if nombre in errores:
+            resultado.fallos.append(errores[nombre].texto())
+        elif nombre not in variables:
             resultado.fallos.append(f"No encuentro la variable `{nombre}`.")
-        elif ej.variables[nombre] is ...:
+        elif variables[nombre] is ...:
             resultado.fallos.append(SIN_COMPLETAR.format(nombre=nombre))
         else:
             correcta = valor_mirado(pregunta)
-            obtenida = ej.variables[nombre]
+            obtenida = variables[nombre]
             if isinstance(correcta, str) and isinstance(obtenida, str):
                 obtenida = obtenida.strip()
             if not iguales(obtenida, correcta):

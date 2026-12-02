@@ -36,8 +36,10 @@ es_diosa = "True"
 
 pistas = [
     "Las comillas convierten cualquier cosa en texto. A veces sobran y a veces faltan.",
-    "Un número entre comillas es un texto: \"1\" no es lo mismo que 1.",
-    "Un verdadero o falso no lleva comillas. El nombre de Aqua sí las necesita.",
+    "El nombre Aqua es un texto, así que necesita ir entre comillas: \"Aqua\".",
+    "Un número entre comillas es un texto: quítales las comillas a nivel (1) y suerte (1).",
+    "El decimal inteligencia tampoco debe llevar comillas: déjalo como 3.5.",
+    "Un verdadero o falso no lleva comillas: escribe es_diosa = True.",
 ]
 
 [[casos]]

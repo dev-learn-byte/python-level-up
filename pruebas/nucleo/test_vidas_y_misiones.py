@@ -59,7 +59,7 @@ def test_quedarse_sin_vidas_reinicia_el_nivel_y_conserva_xp_y_puntos(nuevo, cat)
     assert (estado.xp, estado.puntos) == (xp, puntos)
 
 
-def test_repetir_un_nivel_no_vuelve_a_pagar_las_misiones(nuevo, cat):
+def test_repetir_un_nivel_da_bono_de_reentrenamiento_del_50_por_ciento(nuevo, cat):
     estado = nuevo
     for mision in ("n1m1", "n1m2", "n1m3", "n1m4", "n1m5"):
         estado, _ = entregar_mision(estado, cat, 1, mision, True)
@@ -69,11 +69,11 @@ def test_repetir_un_nivel_no_vuelve_a_pagar_las_misiones(nuevo, cat):
     assert estado.niveles[1].entregadas == set()
 
     estado, res = entregar_mision(estado, cat, 1, "n1m2", True)
-    assert res.ocurrio("recompensa_repetida")
-    assert (res.xp, res.puntos) == (0, 0)
+    assert res.ocurrio("reentrenamiento")
+    assert (res.xp, res.puntos) == (5, 5)
     for mision in ("n1m1", "n1m3", "n1m4", "n1m5"):
         estado, _ = entregar_mision(estado, cat, 1, mision, True)
-    assert (estado.xp, estado.puntos) == (xp, puntos)     # repetir no paga
+    assert (estado.xp, estado.puntos) == (xp + 25, puntos + 25)  # 5 repetidas x 50 %
 
     estado, res = entregar_mision(estado, cat, 1, "n1m6", True)
     assert (res.xp, res.puntos) == (10, 10)               # la sexta era nueva

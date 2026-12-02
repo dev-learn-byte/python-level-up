@@ -36,7 +36,9 @@ tipo_4 = ...
 pistas = [
     "type() recibe un valor entre paréntesis y responde con su tipo.",
     "Puedes guardar la respuesta de type() en una variable, igual que guardas un número.",
-    "La primera línea es: tipo_1 = type(capsula_1). Las demás siguen la misma idea.",
+    "No escribas int ni str a mano: pásale a type() el nombre de cada cápsula.",
+    "La primera línea es: tipo_1 = type(capsula_1).",
+    "Haz lo mismo con tipo_2 = type(capsula_2), tipo_3 = type(capsula_3) y tipo_4 = type(capsula_4).",
 ]
 
 [[casos]]

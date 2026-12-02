@@ -53,7 +53,7 @@ def ejecutar(codigo: str, datos: dict | None = None, entradas: list[str] | None 
                 if numero == 0 and datos:
                     espacio.update(datos)
     except (Exception, SystemExit) as problema:
-        error = explicar(problema)
+        error = explicar(problema, codigo)
 
     variables = {n: v for n, v in espacio.items() if not n.startswith("__")}
     salida = [linea.rstrip() for linea in impreso.getvalue().splitlines()]

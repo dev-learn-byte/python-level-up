@@ -59,8 +59,10 @@ plantilla = '''
 
 pistas = [
     "Empieza por guardar los tres datos, ya limpios y convertidos, en tres variables. Después escribe un print() por cada línea de la ficha.",
-    "El nombre necesita dos métodos encadenados. La edad se convierte con int() y el poder con float().",
-    "Usa f-strings para cada línea. El decimal se consigue con :.1f, y el código con una rebanada del nombre, .upper() y la edad.",
+    "El nombre necesita dos métodos encadenados: input().strip().capitalize().",
+    "La edad se convierte con int(input()) y el poder con float(input()).",
+    "El poder por año es poder / edad, si supera 9000 es poder > 9000, y las tres letras del código salen con nombre[:3].upper().",
+    "Usa f-strings para cada línea. El decimal se consigue con :.1f, y el código une las tres letras, un guion y la edad.",
 ]
 
 # Comprobaciones de práctica: dos participantes con la ficha a la vista.

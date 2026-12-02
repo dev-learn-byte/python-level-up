@@ -17,7 +17,7 @@ en cuatro variables:
 | `altura` | Un número con decimales | 1.75 |
 | `es_saiyajin` | Verdadero o falso | verdadero |
 
-Cambia cada `...` por el valor correcto.
+Escribe el valor correcto después de cada `=`.
 '''
 
 plantilla = '''
@@ -30,8 +30,10 @@ es_saiyajin = ...
 
 pistas = [
     "Cada dato es de una clase distinta: texto, entero, decimal y verdadero o falso.",
-    "Los textos van entre comillas. Los decimales usan punto, no coma.",
-    "Verdadero se escribe en inglés y con la primera letra en mayúscula.",
+    "Los textos siempre van entre comillas, por ejemplo \"Goku\".",
+    "Los números enteros van sin comillas ni decimales (9001), y los decimales usan punto (1.75).",
+    "Verdadero o falso en Python se escribe en inglés y sin comillas.",
+    "Verdadero se escribe True, con la primera letra en mayúscula.",
 ]
 
 [[casos]]
